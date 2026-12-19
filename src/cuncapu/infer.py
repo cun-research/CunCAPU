@@ -1,0 +1,291 @@
+"""CunCAPU ONNX inference (public, model-first).
+
+The ONNX file is the product; this wrapper is an optional Python
+convenience. Any ONNX Runtime consumer implementing docs/ONNX_CONTRACT.md
+gets identical results without this package.
+
+Model location: explicit model_path/model_dir > $CUNCAPU_MODEL_DIR >
+$CUNCAPU_MODEL_PATH > bundled package models/ > checkout models/ >
+./models/cuncapu. A model directory must contain vocab.json next to the
+.onnx file. Models are relocatable — no absolute paths are baked in.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from .features import (
+    CASE_LABELS,
+    PUNCT_LABELS,
+    PUNCTUATED_MIN_MARGIN,
+    Vocab,
+    apply_case,
+    apply_span_edits,
+    encode_batch,
+    nfc,
+    predict_windows,
+    split_protected_spans,
+    syllable_spans,
+)
+
+_INPUTS = ("syll_ids", "char_ids", "char_mask", "feats", "mask")
+_MODEL_NAMES = ("cun-capu.onnx", "cun-capu-q8.onnx", "capu.onnx", "model.int8.onnx", "model.onnx",
+                "cun-capu-lite.onnx", "cun-capu-max.onnx")
+
+@dataclass(frozen=True)
+class TaggedSyllable:
+    syllable: str  # lowercased input syllable
+    punct: str     # one of PUNCT_LABELS
+    case: str      # one of CASE_LABELS
+
+def _upper_first_alpha(text: str) -> str:
+    for i, ch in enumerate(text):
+        if ch.isalpha():
+            return text[:i] + ch.upper() + text[i + 1:]
+    return text
+
+def _try_candidate(cand: Path) -> tuple[Path, Path] | None:
+    if cand.is_file() and cand.suffix == ".onnx":
+        vocab = cand.parent / "vocab.json"
+        return (cand, vocab) if vocab.exists() else None
+    if cand.is_dir():
+        for name in _MODEL_NAMES:
+            onnx = cand / name
+            if onnx.exists() and (cand / "vocab.json").exists():
+                return onnx, cand / "vocab.json"
+    return None
+
+def _resolve(model_dir=None, model_path=None) -> tuple[Path, Path]:
+    candidates: list[Path] = []
+    explicit = bool(model_path or model_dir)
+    if model_path:
+        candidates.append(Path(model_path))
+    if model_dir:
+        candidates.insert(0, Path(model_dir))
+    if explicit:
+        # An explicit path that does not resolve is an error, never a silent
+        # fallback to a different model.
+        for cand in candidates:
+            found = _try_candidate(cand)
+            if found:
+                return found
+        raise FileNotFoundError(
+            f"model_path/model_dir không tồn tại hoặc thiếu vocab.json: {candidates}")
+    if os.environ.get("CUNCAPU_MODEL_DIR"):
+        candidates.append(Path(os.environ["CUNCAPU_MODEL_DIR"]))
+    if os.environ.get("CUNCAPU_MODEL_PATH"):
+        candidates.append(Path(os.environ["CUNCAPU_MODEL_PATH"]))
+    here = Path(__file__).resolve().parent
+    candidates += [here / "models", here.parent.parent / "models",
+                   Path.cwd() / "models" / "cuncapu", Path.cwd() / "models"]
+    seen: set[Path] = set()
+    for cand in candidates:
+        if cand in seen:
+            continue
+        seen.add(cand)
+        found = _try_candidate(cand)
+        if found:
+            return found
+    raise FileNotFoundError(
+        "Không tìm thấy model CunCAPU (cun-capu.onnx + vocab.json). Truyền "
+        "Restorer(model_path='đường/dẫn/cun-capu.onnx') hoặc "
+        "Restorer(model_dir='thư mục chứa model'), hoặc đặt $CUNCAPU_MODEL_DIR.")
+
+class Restorer:
+    """Vietnamese capitalization + punctuation restoration (ONNX)."""
+
+    def __init__(self, model_path: str | Path | None = None,
+                 model_dir: str | Path | None = None, threads: int = 0,
+                 providers: list[str] | None = None):
+        self._sess: Any = None
+        self.onnx_path, vocab_path = _resolve(model_dir, model_path)
+        self.model_dir = self.onnx_path.parent
+        self.vocab = Vocab.load(vocab_path)
+        import onnxruntime as ort
+        so = ort.SessionOptions()
+        if threads > 0:
+            so.intra_op_num_threads = threads
+        self._sess = ort.InferenceSession(
+            str(self.onnx_path), so,
+            providers=providers or ["CPUExecutionProvider"])
+        self._in_names = {i.name for i in self._sess.get_inputs()}
+        self._out_names = ["punct_logits", "case_logits"]
+
+    def _run(self, chunk: list[str]):
+        arrs = encode_batch([chunk], self.vocab)
+        outs = self._sess.run(self._out_names, {k: v for k, v in zip(_INPUTS, arrs) if k in self._in_names})
+        return outs[0][0], outs[1][0]
+
+    def predict_labels(self, syllables: list[str], min_margin: float = 0.0) -> tuple[list[int], list[int]]:
+        """Syllables -> (punct_ids, case_ids) THÔ của model (chưa áp sentence-case).
+
+        Một lượt ONNX cho tới 512 âm tiết; dài hơn thì cửa sổ 512 chồng 128
+        ngữ cảnh mỗi phía (features.window_plan), mỗi cửa sổ một session.run.
+        """
+        return predict_windows(self._run, syllables, min_margin)
+
+    def tag(self, text: str) -> list[TaggedSyllable]:
+        """Text -> per-syllable (punct, case) tags cho các âm tiết prose
+        (bỏ qua protected spans và token chỉ gồm dấu câu)."""
+        text = nfc(text)
+        spans = syllable_spans(text, split_protected_spans(text))
+        if not spans:
+            return []
+        p_ids, c_ids = self.predict_labels([sp.core for sp in spans])
+        return [TaggedSyllable(syllable=sp.core.lower(), punct=PUNCT_LABELS[p],
+                               case=CASE_LABELS[c])
+                for sp, p, c in zip(spans, p_ids, c_ids, strict=True)]
+
+    def restore(self, text: str, mode: str = "restore",
+                capitalize_first: bool | None = None,
+                ensure_final_period: bool = False, join_lines: bool = False) -> str:
+        """Khôi phục viết hoa/dấu câu bằng cách sửa trên text gốc (edit-based).
+
+        Modes:
+        - "restore" (mặc định): áp nhãn case/punct của model lên prose;
+          punctuation sẵn có được giữ nguyên, protected spans giữ nguyên văn.
+        - "preserve": chỉ bổ sung cho âm tiết đã lowercase và vị trí chưa có
+          dấu câu; không hạ/thay đổi chữ đã hoa sẵn.
+        - "stream": như preserve, không chèn dấu ở âm tiết cuối và mặc định
+          không viết hoa âm tiết đầu (đoạn stream có thể bắt đầu giữa câu —
+          truyền capitalize_first=True khi đoạn trước kết thúc bằng . ? !).
+
+        Dòng đã có dấu câu (người viết sẵn, hoặc output của chính restore) chỉ được
+        chèn thêm dấu khi model chắc (logit hơn NONE ≥ PUNCTUATED_MIN_MARGIN), nên
+        văn bản viết tay ít bị sửa và restore(restore(x)) ≈ restore(x).
+
+        Viết hoa đầu câu là luật xác định (sau . ? ! — có sẵn hoặc model chèn)
+        ở MỌI mode; model chỉ quyết định hoa "nội tại" (tên riêng, viết tắt),
+        nên sau dấu phẩy không còn bị viết hoa vì model tưởng là đầu câu.
+
+        Lines are restored independently (blank lines preserved); join_lines=True
+        treats single newlines as soft wraps (one context per blank-line paragraph). Nếu kết quả
+        vi phạm toàn vẹn nội dung (cores thay đổi), trả về fallback an toàn
+        thay vì output đã hỏng.
+        """
+        if mode not in ("restore", "preserve", "stream"):
+            raise ValueError(f"mode lạ: {mode!r} (hỗ trợ: restore, preserve, stream)")
+        if capitalize_first is None:
+            capitalize_first = mode != "stream"
+        if mode == "stream":
+            ensure_final_period = False
+        text = nfc(text)
+        if not text.strip():
+            return text
+        # join_lines: xuống dòng đơn là ngắt dòng mềm (phụ đề, ASR, văn bản bị wrap) — cả
+        # đoạn (tách bởi dòng trống) dự đoán chung ngữ cảnh, giữ nguyên vị trí xuống dòng.
+        parts = re.split(r"(\n[ \t]*\n)", text) if join_lines else text.split("\n")
+        out: list[str] = []
+        for i, part in enumerate(parts):
+            if (join_lines and i % 2) or not part.strip():
+                out.append(part)
+            else:
+                out.append(self._restore_line(part, mode, capitalize_first, ensure_final_period))
+        return "".join(out) if join_lines else "\n".join(out)
+
+    def _restore_line(self, line: str, mode: str, capitalize_first: bool,
+                      ensure_final_period: bool) -> str:
+        protected = split_protected_spans(line)
+        spans = syllable_spans(line, protected)
+        if not spans:
+            return line
+        punctuated = any(ch in line[sp.core_end:sp.token_end] for sp in spans for ch in ".,;:?!")
+        p_ids, c_ids = self.predict_labels([sp.core for sp in spans],
+                                           PUNCTUATED_MIN_MARGIN if punctuated else 0.0)
+        caps = sum(1 for sp in spans if len(sp.core) > 1 and sp.core.isupper())
+        alpha = sum(1 for sp in spans if any(c.isalpha() for c in sp.core))
+        # A mostly-caps line is restored as before; on a mixed line an all-caps token is intentional.
+        keep_caps = 0 < caps * 2 <= alpha
+        curly_quotes = [(m.start(), m.end()) for m in re.finditer(r'“[^”\n]+”|‘[^’\n]+’', line)]
+        new_cores: list[str] = []
+        punct_chars: list[str] = []
+        prev_terminal = False
+        deferred_terminal = ""  # dấu kết bị chặn trước protected span cuối dòng
+        for idx, (span, pid, cid) in enumerate(zip(spans, p_ids, c_ids, strict=True)):
+            trail = line[span.core_end:span.token_end]
+            if (span.verbatim or (mode in ("preserve", "stream") and span.core != span.core.lower())
+                    or (keep_caps and len(span.core) > 1 and span.core.isupper())):
+                new_core = span.core
+            else:
+                new_core = apply_case(span.core.lower(), CASE_LABELS[cid])
+            if not span.verbatim and (prev_terminal or (idx == 0 and capitalize_first)):
+                new_core = _upper_first_alpha(new_core)
+            punct_char = ""
+            if not any(ch in trail for ch in ".,;:?!"):
+                label = PUNCT_LABELS[pid]
+                if label != "NONE":
+                    punct_char = label
+            if punct_char and any(a <= span.token_start and span.token_end <= b for a, b in curly_quotes):
+                punct_char = ""  # literal ở trong nháy cong: giữ nguyên, không chèn dấu mới
+            if punct_char in (".", "?", "!"):
+                gap_end = spans[idx + 1].token_start if idx < len(spans) - 1 else len(line)
+                if any(span.core_end <= a < gap_end for a, _b in protected):
+                    deferred_terminal = punct_char
+                    punct_char = ""  # không chèn dấu kết trước code/URL/email/quoted (kể cả cuối dòng)
+            if mode == "stream" and idx == len(spans) - 1:
+                punct_char = ""  # stream: không ép dấu câu kết đoạn ở token cuối
+            new_cores.append(new_core)
+            punct_chars.append(punct_char)
+            prev_terminal = punct_char in (".", "?", "!") or any(ch in trail for ch in ".?!")
+        out = apply_span_edits(line, spans, new_cores, punct_chars)
+        if (deferred_terminal and mode == "restore" and out.strip()
+                and not out.rstrip().endswith((".", "?", "!"))):
+            out = out.rstrip() + deferred_terminal  # dời dấu kết ra SAU email/URL
+        if ensure_final_period and out.strip() and not out.rstrip().endswith((".", "?", "!")):
+            out = out.rstrip() + "."
+        if not self._integrity_ok(line, out, spans, protected):
+            # Fallback an toàn: không trả output đã thay đổi lexical content; chỉ viết hoa
+            # âm tiết prose đầu (không đụng URL/code/số ở đầu dòng).
+            sp = spans[0]
+            if capitalize_first and not sp.verbatim:
+                return line[:sp.core_start] + _upper_first_alpha(sp.core) + line[sp.core_end:]
+            return line
+        return out
+
+    @staticmethod
+    def _integrity_ok(original: str, restored: str, spans, protected) -> bool:
+        in_cores = [sp.core.lower() for sp in spans]
+        out_spans = syllable_spans(restored, split_protected_spans(restored))
+        if [sp.core.lower() for sp in out_spans] != in_cores:
+            return False
+        pos = 0
+        for a, b in protected:
+            piece = original[a:b]
+            found = restored.find(piece, pos)
+            if found < 0:
+                return False
+            pos = found + len(piece)
+        return True
+
+    def restore_batch(self, texts: list[str], **kw) -> list[str]:
+        return [self.restore(t, **kw) for t in texts]
+
+    def model_info(self) -> dict:
+        data = self.onnx_path.read_bytes()
+        return {
+            "model_path": str(self.onnx_path),
+            "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "vocab_size": len(self.vocab.syll),
+            "hash_buckets": self.vocab.hash_buckets,
+            "punct_labels": PUNCT_LABELS,
+            "case_labels": CASE_LABELS,
+            "inputs": [{"name": i.name, "type": i.type, "shape": i.shape}
+                       for i in self._sess.get_inputs()],
+            "outputs": [{"name": o.name, "type": o.type, "shape": o.shape}
+                        for o in self._sess.get_outputs()],
+            "providers": self._sess.get_providers(),
+        }
+
+    def close(self) -> None:
+        self._sess = None
+
+    def __enter__(self) -> "Restorer":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()

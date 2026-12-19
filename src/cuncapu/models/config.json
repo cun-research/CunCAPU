@@ -1,0 +1,36 @@
+{
+ "emb_size": 18727,
+ "char_vocab_size": 470,
+ "feat_dim": 4,
+ "emb_dim": 160,
+ "char_emb": 24,
+ "char_dim": 48,
+ "hidden": 320,
+ "dropout": 0.15,
+ "num_punct": 6,
+ "num_case": 5,
+ "dilations": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64
+ ],
+ "punct_labels": [
+  "NONE",
+  ",",
+  ".",
+  ":",
+  "?",
+  "!"
+ ],
+ "case_labels": [
+  "lower",
+  "capital",
+  "upper",
+  "capital_1",
+  "upper_-1"
+ ]
+}

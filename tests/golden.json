@@ -1,0 +1,1928 @@
+[
+ {
+  "text": "hà nội là thủ đô của việt nam",
+  "syllables": [
+   "hà",
+   "nội",
+   "là",
+   "thủ",
+   "đô",
+   "của",
+   "việt",
+   "nam"
+  ],
+  "tags": [
+   {
+    "syllable": "hà",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nội",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thủ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đô",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "của",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việt",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nam",
+    "punct": ".",
+    "case": "capital"
+   }
+  ],
+  "restored": "Hà Nội là thủ đô của Việt Nam."
+ },
+ {
+  "text": "bạn có khỏe không hôm nay",
+  "syllables": [
+   "bạn",
+   "có",
+   "khỏe",
+   "không",
+   "hôm",
+   "nay"
+  ],
+  "tags": [
+   {
+    "syllable": "bạn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "có",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "khỏe",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "không",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hôm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nay",
+    "punct": "?",
+    "case": "lower"
+   }
+  ],
+  "restored": "Bạn có khỏe không hôm nay?"
+ },
+ {
+  "text": "học sinh đi học bằng xe đạp đến trường vào buổi sáng",
+  "syllables": [
+   "học",
+   "sinh",
+   "đi",
+   "học",
+   "bằng",
+   "xe",
+   "đạp",
+   "đến",
+   "trường",
+   "vào",
+   "buổi",
+   "sáng"
+  ],
+  "tags": [
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sinh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bằng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "xe",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đạp",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đến",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trường",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "vào",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "buổi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sáng",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Học sinh đi học bằng xe đạp đến trường vào buổi sáng."
+ },
+ {
+  "text": "nếu bạn muốn giảm cân bạn nên tập thể dục mỗi ngày và ăn nhiều rau xanh",
+  "syllables": [
+   "nếu",
+   "bạn",
+   "muốn",
+   "giảm",
+   "cân",
+   "bạn",
+   "nên",
+   "tập",
+   "thể",
+   "dục",
+   "mỗi",
+   "ngày",
+   "và",
+   "ăn",
+   "nhiều",
+   "rau",
+   "xanh"
+  ],
+  "tags": [
+   {
+    "syllable": "nếu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bạn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "muốn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giảm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cân",
+    "punct": ",",
+    "case": "lower"
+   },
+   {
+    "syllable": "bạn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nên",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tập",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thể",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "dục",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mỗi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ngày",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "và",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ăn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhiều",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "rau",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "xanh",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Nếu bạn muốn giảm cân, bạn nên tập thể dục mỗi ngày và ăn nhiều rau xanh."
+ },
+ {
+  "text": "tổng thống mỹ phát biểu trước quốc hội hôm qua",
+  "syllables": [
+   "tổng",
+   "thống",
+   "mỹ",
+   "phát",
+   "biểu",
+   "trước",
+   "quốc",
+   "hội",
+   "hôm",
+   "qua"
+  ],
+  "tags": [
+   {
+    "syllable": "tổng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thống",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mỹ",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "phát",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "biểu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trước",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "quốc",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "hội",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hôm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "qua",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Tổng thống Mỹ phát biểu trước Quốc hội hôm qua."
+ },
+ {
+  "text": "thành phố hồ chí minh là trung tâm kinh tế lớn nhất cả nước",
+  "syllables": [
+   "thành",
+   "phố",
+   "hồ",
+   "chí",
+   "minh",
+   "là",
+   "trung",
+   "tâm",
+   "kinh",
+   "tế",
+   "lớn",
+   "nhất",
+   "cả",
+   "nước"
+  ],
+  "tags": [
+   {
+    "syllable": "thành",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "phố",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hồ",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "chí",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "minh",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trung",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tâm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "kinh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tế",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lớn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhất",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cả",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nước",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Thành phố Hồ Chí Minh là trung tâm kinh tế lớn nhất cả nước."
+ },
+ {
+  "text": "chúng ta cần bảo vệ môi trường sống cho tương lai",
+  "syllables": [
+   "chúng",
+   "ta",
+   "cần",
+   "bảo",
+   "vệ",
+   "môi",
+   "trường",
+   "sống",
+   "cho",
+   "tương",
+   "lai"
+  ],
+  "tags": [
+   {
+    "syllable": "chúng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ta",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cần",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bảo",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "vệ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "môi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trường",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sống",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cho",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tương",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lai",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Chúng ta cần bảo vệ môi trường sống cho tương lai."
+ },
+ {
+  "text": "để học tốt tiếng việt bạn cần đọc nhiều sách",
+  "syllables": [
+   "để",
+   "học",
+   "tốt",
+   "tiếng",
+   "việt",
+   "bạn",
+   "cần",
+   "đọc",
+   "nhiều",
+   "sách"
+  ],
+  "tags": [
+   {
+    "syllable": "để",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tốt",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tiếng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việt",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "bạn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cần",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đọc",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhiều",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sách",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Để học tốt tiếng Việt bạn cần đọc nhiều sách."
+ },
+ {
+  "text": "bảo hiểm y tế hộ gia đình đóng theo mức tham chiếu",
+  "syllables": [
+   "bảo",
+   "hiểm",
+   "y",
+   "tế",
+   "hộ",
+   "gia",
+   "đình",
+   "đóng",
+   "theo",
+   "mức",
+   "tham",
+   "chiếu"
+  ],
+  "tags": [
+   {
+    "syllable": "bảo",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hiểm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "y",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tế",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hộ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "gia",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đình",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đóng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "theo",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mức",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tham",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chiếu",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Bảo hiểm y tế hộ gia đình đóng theo mức tham chiếu."
+ },
+ {
+  "text": "bạn muốn hỏi gì về lịch sử việt nam không",
+  "syllables": [
+   "bạn",
+   "muốn",
+   "hỏi",
+   "gì",
+   "về",
+   "lịch",
+   "sử",
+   "việt",
+   "nam",
+   "không"
+  ],
+  "tags": [
+   {
+    "syllable": "bạn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "muốn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hỏi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "gì",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "về",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lịch",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sử",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việt",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nam",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "không",
+    "punct": "?",
+    "case": "lower"
+   }
+  ],
+  "restored": "Bạn muốn hỏi gì về lịch sử Việt Nam không?"
+ },
+ {
+  "text": "xin chào tôi là trợ lý tiếng việt của bạn",
+  "syllables": [
+   "xin",
+   "chào",
+   "tôi",
+   "là",
+   "trợ",
+   "lý",
+   "tiếng",
+   "việt",
+   "của",
+   "bạn"
+  ],
+  "tags": [
+   {
+    "syllable": "xin",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chào",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tôi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trợ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lý",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tiếng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việt",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "của",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bạn",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Xin chào tôi là trợ lý tiếng Việt của bạn."
+ },
+ {
+  "text": "khoa học công nghệ đang thay đổi thế giới",
+  "syllables": [
+   "khoa",
+   "học",
+   "công",
+   "nghệ",
+   "đang",
+   "thay",
+   "đổi",
+   "thế",
+   "giới"
+  ],
+  "tags": [
+   {
+    "syllable": "khoa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "công",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nghệ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đang",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thay",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đổi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thế",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giới",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Khoa học công nghệ đang thay đổi thế giới."
+ },
+ {
+  "text": "trẻ em được tiêm phòng đầy đủ theo chương trình mở rộng",
+  "syllables": [
+   "trẻ",
+   "em",
+   "được",
+   "tiêm",
+   "phòng",
+   "đầy",
+   "đủ",
+   "theo",
+   "chương",
+   "trình",
+   "mở",
+   "rộng"
+  ],
+  "tags": [
+   {
+    "syllable": "trẻ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "em",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "được",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tiêm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "phòng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đầy",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đủ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "theo",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chương",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trình",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mở",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "rộng",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Trẻ em được tiêm phòng đầy đủ theo chương trình mở rộng."
+ },
+ {
+  "text": "người nông dân xuống đồng cấy lúa vào mùa xuân",
+  "syllables": [
+   "người",
+   "nông",
+   "dân",
+   "xuống",
+   "đồng",
+   "cấy",
+   "lúa",
+   "vào",
+   "mùa",
+   "xuân"
+  ],
+  "tags": [
+   {
+    "syllable": "người",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nông",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "dân",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "xuống",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đồng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cấy",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lúa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "vào",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mùa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "xuân",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Người nông dân xuống đồng cấy lúa vào mùa xuân."
+ },
+ {
+  "text": "hôm qua trời mưa to nên đường phố ngập nước",
+  "syllables": [
+   "hôm",
+   "qua",
+   "trời",
+   "mưa",
+   "to",
+   "nên",
+   "đường",
+   "phố",
+   "ngập",
+   "nước"
+  ],
+  "tags": [
+   {
+    "syllable": "hôm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "qua",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trời",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mưa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "to",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nên",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đường",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "phố",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ngập",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nước",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Hôm qua trời mưa to nên đường phố ngập nước."
+ },
+ {
+  "text": "cô giáo giảng bài rất hay và dễ hiểu",
+  "syllables": [
+   "cô",
+   "giáo",
+   "giảng",
+   "bài",
+   "rất",
+   "hay",
+   "và",
+   "dễ",
+   "hiểu"
+  ],
+  "tags": [
+   {
+    "syllable": "cô",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giáo",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giảng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bài",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "rất",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hay",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "và",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "dễ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hiểu",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Cô giáo giảng bài rất hay và dễ hiểu."
+ },
+ {
+  "text": "mức đóng của người thứ nhất là sáu phần trăm mức tham chiếu",
+  "syllables": [
+   "mức",
+   "đóng",
+   "của",
+   "người",
+   "thứ",
+   "nhất",
+   "là",
+   "sáu",
+   "phần",
+   "trăm",
+   "mức",
+   "tham",
+   "chiếu"
+  ],
+  "tags": [
+   {
+    "syllable": "mức",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đóng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "của",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "người",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thứ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhất",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sáu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "phần",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trăm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mức",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tham",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chiếu",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Mức đóng của người thứ nhất là sáu phần trăm mức tham chiếu."
+ },
+ {
+  "text": "thư viện quốc gia lưu giữ nhiều tài liệu quý",
+  "syllables": [
+   "thư",
+   "viện",
+   "quốc",
+   "gia",
+   "lưu",
+   "giữ",
+   "nhiều",
+   "tài",
+   "liệu",
+   "quý"
+  ],
+  "tags": [
+   {
+    "syllable": "thư",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "viện",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "quốc",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "gia",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lưu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giữ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhiều",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tài",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "liệu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "quý",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Thư viện quốc gia lưu giữ nhiều tài liệu quý."
+ },
+ {
+  "text": "trường đại học bách khoa hà nội tuyển sinh năm nay",
+  "syllables": [
+   "trường",
+   "đại",
+   "học",
+   "bách",
+   "khoa",
+   "hà",
+   "nội",
+   "tuyển",
+   "sinh",
+   "năm",
+   "nay"
+  ],
+  "tags": [
+   {
+    "syllable": "trường",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "đại",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bách",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "khoa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hà",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nội",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "tuyển",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sinh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "năm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nay",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Trường Đại học Bách khoa Hà Nội tuyển sinh năm nay."
+ },
+ {
+  "text": "hệ thống giao thông công cộng cần được cải thiện",
+  "syllables": [
+   "hệ",
+   "thống",
+   "giao",
+   "thông",
+   "công",
+   "cộng",
+   "cần",
+   "được",
+   "cải",
+   "thiện"
+  ],
+  "tags": [
+   {
+    "syllable": "hệ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thống",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giao",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thông",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "công",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cộng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cần",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "được",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cải",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thiện",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Hệ thống giao thông công cộng cần được cải thiện."
+ },
+ {
+  "text": "dịch vụ công trực tuyến giúp người dân tiết kiệm thời gian",
+  "syllables": [
+   "dịch",
+   "vụ",
+   "công",
+   "trực",
+   "tuyến",
+   "giúp",
+   "người",
+   "dân",
+   "tiết",
+   "kiệm",
+   "thời",
+   "gian"
+  ],
+  "tags": [
+   {
+    "syllable": "dịch",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "vụ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "công",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trực",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tuyến",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giúp",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "người",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "dân",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tiết",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "kiệm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thời",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "gian",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Dịch vụ công trực tuyến giúp người dân tiết kiệm thời gian."
+ },
+ {
+  "text": "chuyến tàu đêm rời ga lúc nửa đêm",
+  "syllables": [
+   "chuyến",
+   "tàu",
+   "đêm",
+   "rời",
+   "ga",
+   "lúc",
+   "nửa",
+   "đêm"
+  ],
+  "tags": [
+   {
+    "syllable": "chuyến",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tàu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đêm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "rời",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ga",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lúc",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nửa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đêm",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Chuyến tàu đêm rời ga lúc nửa đêm."
+ },
+ {
+  "text": "món ăn truyền thống ngày tết có bánh chưng xanh và thịt mỡ",
+  "syllables": [
+   "món",
+   "ăn",
+   "truyền",
+   "thống",
+   "ngày",
+   "tết",
+   "có",
+   "bánh",
+   "chưng",
+   "xanh",
+   "và",
+   "thịt",
+   "mỡ"
+  ],
+  "tags": [
+   {
+    "syllable": "món",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ăn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "truyền",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thống",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ngày",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tết",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "có",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bánh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chưng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "xanh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "và",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thịt",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mỡ",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Món ăn truyền thống ngày Tết có bánh chưng xanh và thịt mỡ."
+ },
+ {
+  "text": "sông cửu long chảy qua nhiều tỉnh miền tây nam bộ",
+  "syllables": [
+   "sông",
+   "cửu",
+   "long",
+   "chảy",
+   "qua",
+   "nhiều",
+   "tỉnh",
+   "miền",
+   "tây",
+   "nam",
+   "bộ"
+  ],
+  "tags": [
+   {
+    "syllable": "sông",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "cửu",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "long",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "chảy",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "qua",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhiều",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tỉnh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "miền",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tây",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nam",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "bộ",
+    "punct": ".",
+    "case": "capital"
+   }
+  ],
+  "restored": "Sông Cửu Long chảy qua nhiều tỉnh miền Tây Nam Bộ."
+ },
+ {
+  "text": "núi fansipan là ngọn núi cao nhất việt nam",
+  "syllables": [
+   "núi",
+   "fansipan",
+   "là",
+   "ngọn",
+   "núi",
+   "cao",
+   "nhất",
+   "việt",
+   "nam"
+  ],
+  "tags": [
+   {
+    "syllable": "núi",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "fansipan",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ngọn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "núi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cao",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhất",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việt",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nam",
+    "punct": ".",
+    "case": "capital"
+   }
+  ],
+  "restored": "Núi Fansipan là ngọn núi cao nhất Việt Nam."
+ },
+ {
+  "text": "xin chào hôm nay bạn thế nào",
+  "syllables": [
+   "xin",
+   "chào",
+   "hôm",
+   "nay",
+   "bạn",
+   "thế",
+   "nào"
+  ],
+  "tags": [
+   {
+    "syllable": "xin",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chào",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hôm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nay",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bạn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thế",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nào",
+    "punct": "?",
+    "case": "lower"
+   }
+  ],
+  "restored": "Xin chào hôm nay bạn thế nào?"
+ },
+ {
+  "text": "hà nội là thủ đô của việt nam tôi yêu nó",
+  "syllables": [
+   "hà",
+   "nội",
+   "là",
+   "thủ",
+   "đô",
+   "của",
+   "việt",
+   "nam",
+   "tôi",
+   "yêu",
+   "nó"
+  ],
+  "tags": [
+   {
+    "syllable": "hà",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nội",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thủ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đô",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "của",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việt",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "nam",
+    "punct": ",",
+    "case": "capital"
+   },
+   {
+    "syllable": "tôi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "yêu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nó",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Hà Nội là thủ đô của Việt Nam, tôi yêu nó."
+ }
+]

@@ -1,0 +1,5 @@
+include README.md README.vi.md LICENSE NOTICE.md pyproject.toml
+graft models
+graft src/cuncapu/models
+global-exclude *.pyc
+global-exclude __pycache__

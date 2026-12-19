@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuncapu"
+version = "1.0.0"
+description = "CunCAPU: portable Vietnamese capitalization + punctuation restoration — ONNX model first, optional Python wrapper"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0 (wrapper code); model weights: see MODEL_LICENSE.md" }
+dependencies = ["numpy>=1.26", "onnxruntime>=1.17"]
+
+[project.scripts]
+cuncapu = "cuncapu.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cuncapu = ["models/*.onnx", "models/*.json"]
