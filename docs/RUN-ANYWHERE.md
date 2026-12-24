@@ -23,15 +23,15 @@ Electron: use the Node path in the main process and `asarUnpack` the `.onnx`. Re
 
 ## 2. Artifacts
 
-| File | Profile | Precision | ≈Size | Use |
-|---|---|---|---:|---|
-| `cun-capu.onnx` | base (hidden 320, 7 TCN blocks) | INT8 static (QDQ) | 6 MB | **default** |
-| `cun-capu-lite.onnx` | lite (hidden 160, 6 blocks) | INT8 static (QDQ) | 2.2 MB | edge/mobile, fastest |
-| `cun-capu-max.onnx` | base | FP32 | 24 MB | reference/debugging, safest in browser |
-| `vocab.json` | shared by **all** files of one release | — | — | never mix releases |
+| File | Profile | Use |
+|---|---|---|
+| `cun-capu.onnx` | base | **default** |
+| `cun-capu-lite.onnx` | lite, the smallest | edge/mobile, fastest |
+| `cun-capu-max.onnx` | max, the largest | when quality matters more than speed |
+| `vocab.json` | shared by **all** files of one release | never mix releases |
 
-Exact bytes and SHA-256: `models/manifest.json`. A vocab from another release gives wrong ids,
-often `Gather … indices out of bounds`. The pip wheel bundles only the INT8 files.
+Precision, size, parameters and SHA-256 of each file: `models/manifest.json`. A vocab from another release gives wrong ids,
+often `Gather … indices out of bounds`. The pip wheel bundles base and lite only.
 
 ## 3. Download the models (Hugging Face `cun-research/CunCAPU`)
 
@@ -111,7 +111,7 @@ has no `.onnx` files, download them there first (§3).
 Reuse the Node encoder with `import * as ort from "onnxruntime-web"`:
 - Point `ort.env.wasm.wasmPaths` at the `.wasm` assets. `ort.env.wasm.numThreads > 1` only works with COOP/COEP (cross-origin isolation); otherwise keep it at 1.
 - Load with `await ort.InferenceSession.create(urlOrArrayBuffer, { executionProviders: ["wasm"] })`. int64 inputs are supported.
-- Start with `cun-capu-max.onnx` (FP32, so no INT8 kernel surprises). Use `cun-capu-lite.onnx` for size-sensitive pages.
+- Start with `cun-capu-lite.onnx`, the smallest download. Check one case of `examples/fixture.json` in the browsers you support.
 
 ## 7. Contract in one screen (Rust / C# / Java / C++)
 
@@ -127,7 +127,7 @@ Reuse the Node encoder with `import * as ort from "onnxruntime-web"`:
 - **Syllables:** NFC → split on whitespace → strip the `_LEAD_STRIP`/`_TRAIL_STRIP` sets (`features.py`) → drop tokens with no letter or digit.
 - **OOV id:** `1 + len(vocab.syll) + u64_le(blake2b(utf8(lower), digest_size=8)) % hash_buckets`. The modulo is **unsigned**.
 - **Long input:** up to 512 syllables is one call. Longer input uses 512-syllable windows with step 256, keeping labels at local [128,384) (first window from 0, last window to its end). This equals one full pass.
-- **Mandatory post-rule:** uppercase the first letter of the text and of the syllable after every `. ? !`. **Never** uppercase after `,` or `:`. The case head predicts intrinsic case only (names, acronyms).
+- **Mandatory post-rule:** uppercase the first letter of the text and of the syllable after every `. ? !`. **Never** uppercase after `,` or `:`. Leave digit+unit tokens (`50kg`) and tokens with inner capitals (`iPhone`) as they are. The case head predicts intrinsic case only (names, acronyms).
 - **Numbers, dates, versions, paths:** they are model syllables (context), but their text is copied verbatim and never re-cased.
 
 Each harness feeds `examples/fixture.json` (exact model inputs written by the Python reference, `python examples/make_fixture.py`) to the shipped model and must reproduce every argmax and every BLAKE2b OOV id (exit 0). They verify the session, tensor and output code below; text featurization itself is not ported to these languages (port it from `ONNX_CONTRACT.md` and check it against `tests/golden.json`).
@@ -202,23 +202,18 @@ C/C++: see the `Ort::Session` sketch in [`INTEGRATION.md`](INTEGRATION.md). Same
 
 ## 8. Performance tuning
 
-CPU, 1 thread, full Python API (featurize + ONNX + reconstruction); exact numbers for the files you hold are in
-the README runtime table and `docs/BENCHMARK.md`:
-
-| Model | ms / short sentence | syllables/s (paragraphs) |
-|---|---:|---:|
-| `cun-capu.onnx` (base INT8) | ~0.4 | ~28k |
-| `cun-capu-lite.onnx` (lite INT8) | ~0.25 | ~54k |
+Latency, throughput, cold start and RAM of each file (CPU, 1 thread, full Python API) are in the README runtime
+table and in `docs/BENCHMARK.md`.
 
 - **Threads:** use 1 intra-op thread per session (`Restorer(threads=1)`, `--threads 1`, `SetIntraOpNumThreads(1)`,
   `with_intra_threads(1)`, `setIntraOpNumThreads(1)`). For more throughput, add processes or workers, each with its own session.
   `threads=0` lets ORT pick.
-- **Profile:** `lite` is about 1.9× faster and 2.7× smaller, at a small accuracy cost (see `docs/BENCHMARK.md`).
-  Base is the quality default. `max` (FP32) is only for reference and debugging.
+- **Profile:** base is the default. `lite` is smaller and faster, `max` is larger and slower. The quality of each one
+  is in `docs/BENCHMARK.md`.
 - **Static INT8 = batch-safe:** fixed QDQ activation scales mean batched and batch=1 runs give the same labels.
   Pad with `syll_ids=0` and `mask=0`. On CPU, batching is not faster for this model, so the reference runs one window per call.
 - **Warm-up:** create the session once at startup and run one dummy call (e.g. `"xin chào"`) before serving.
-  Cold start is about 0.17 s. Never create a session per request.
+  Never create a session per request.
 - **Browser:** WASM stays single-threaded without COOP/COEP. Prefer lite for page weight.
 
 ## 9. Parity checklist (`tests/golden.json`)

@@ -35,6 +35,9 @@ from .features import (
 _INPUTS = ("syll_ids", "char_ids", "char_mask", "feats", "mask")
 _MODEL_NAMES = ("cun-capu.onnx", "cun-capu-q8.onnx", "capu.onnx", "model.int8.onnx", "model.onnx",
                 "cun-capu-lite.onnx", "cun-capu-max.onnx")
+_DETACHED_RE = re.compile(r"[^\S\n]+([.,;:?!]+)(?!\S)")  # dấu rời: "đẹp . tôi"
+_NO_MARK_BEFORE_RE = re.compile(r"[^\S\n]+(?:\(|[–—-](?!\S))")  # trước "(" và gạch ngang rời
+_DIGIT_UNIT_RE = re.compile(r"[\W\d_]*\d[^\W\d_]")  # "50kg", "8h30", "1,5kg", "10-15kg"
 
 @dataclass(frozen=True)
 class TaggedSyllable:
@@ -42,11 +45,21 @@ class TaggedSyllable:
     punct: str     # one of PUNCT_LABELS
     case: str      # one of CASE_LABELS
 
+def _has_inner_capital(core: str) -> bool:
+    """YouTube, iPhone, mRNA, NaCl: có chữ hoa sau ký tự đầu và có chữ thường."""
+    return any(c.isupper() for c in core[1:]) and any(c.islower() for c in core)
+
 def _upper_first_alpha(text: str) -> str:
     for i, ch in enumerate(text):
         if ch.isalpha():
-            return text[:i] + ch.upper() + text[i + 1:]
+            up = ch.upper()  # "ß" -> "SS", "µ" -> "Μ" là đổi chữ, giữ nguyên
+            return text[:i] + up + text[i + 1:] if up.lower() == ch.lower() else text
     return text
+
+def _append_mark(line: str, mark: str) -> str:
+    """Thêm dấu cuối dòng, giữ nguyên khoảng trắng cuối (kể cả "\\r" của CRLF)."""
+    end = len(line.rstrip())
+    return line[:end] + mark + line[end:]
 
 def _try_candidate(cand: Path) -> tuple[Path, Path] | None:
     if cand.is_file() and cand.suffix == ".onnx":
@@ -120,13 +133,14 @@ class Restorer:
         outs = self._sess.run(self._out_names, {k: v for k, v in zip(_INPUTS, arrs) if k in self._in_names})
         return outs[0][0], outs[1][0]
 
-    def predict_labels(self, syllables: list[str], min_margin: float = 0.0) -> tuple[list[int], list[int]]:
+    def predict_labels(self, syllables: list[str], min_margin: float = 0.0,
+                       case_now: list[int] | None = None) -> tuple[list[int], list[int]]:
         """Syllables -> (punct_ids, case_ids) THÔ của model (chưa áp sentence-case).
 
         Một lượt ONNX cho tới 512 âm tiết; dài hơn thì cửa sổ 512 chồng 128
         ngữ cảnh mỗi phía (features.window_plan), mỗi cửa sổ một session.run.
         """
-        return predict_windows(self._run, syllables, min_margin)
+        return predict_windows(self._run, syllables, min_margin, case_now)
 
     def tag(self, text: str) -> list[TaggedSyllable]:
         """Text -> per-syllable (punct, case) tags cho các âm tiết prose
@@ -178,7 +192,7 @@ class Restorer:
             return text
         # join_lines: xuống dòng đơn là ngắt dòng mềm (phụ đề, ASR, văn bản bị wrap) — cả
         # đoạn (tách bởi dòng trống) dự đoán chung ngữ cảnh, giữ nguyên vị trí xuống dòng.
-        parts = re.split(r"(\n[ \t]*\n)", text) if join_lines else text.split("\n")
+        parts = re.split(r"(\n[ \t\r]*\n)", text) if join_lines else text.split("\n")
         out: list[str] = []
         for i, part in enumerate(parts):
             if (join_lines and i % 2) or not part.strip():
@@ -193,39 +207,61 @@ class Restorer:
         spans = syllable_spans(line, protected)
         if not spans:
             return line
-        punctuated = any(ch in line[sp.core_end:sp.token_end] for sp in spans for ch in ".,;:?!")
+        # Dấu rời thuộc về token đứng trước nó.
+        trails = []
+        for sp in spans:
+            m = _DETACHED_RE.match(line, sp.token_end)
+            trails.append(line[sp.core_end:sp.token_end] + (m[1] if m else ""))
+        punctuated = any(ch in trail for trail in trails for ch in ".,;:?!")
+        letters = [sp.core for sp in spans if any(c.isalpha() for c in sp.core)]
+        capped = sum(1 for core in letters if core != core.lower())
+        # Có dấu câu và chỉ một phần (≤ nửa) từ viết hoa: người viết đã cố ý chọn hoa/thường.
+        case_now = ([next((i for i, lab in enumerate(CASE_LABELS) if apply_case(sp.core.lower(), lab) == sp.core), -1)
+                     for sp in spans] if punctuated and 0 < capped * 2 <= len(letters) else None)
         p_ids, c_ids = self.predict_labels([sp.core for sp in spans],
-                                           PUNCTUATED_MIN_MARGIN if punctuated else 0.0)
+                                           PUNCTUATED_MIN_MARGIN if punctuated else 0.0, case_now)
         caps = sum(1 for sp in spans if len(sp.core) > 1 and sp.core.isupper())
         alpha = sum(1 for sp in spans if any(c.isalpha() for c in sp.core))
         # A mostly-caps line is restored as before; on a mixed line an all-caps token is intentional.
         keep_caps = 0 < caps * 2 <= alpha
-        curly_quotes = [(m.start(), m.end()) for m in re.finditer(r'“[^”\n]+”|‘[^’\n]+’', line)]
+        # YouTube, iPhone giữ nguyên, trừ dòng hoa/thường ngẫu nhiên: quá nửa số từ (và ≥ 2 từ) như vậy.
+        inner = [_has_inner_capital(sp.core) for sp in spans]
+        words = sum(1 for sp in spans if len(sp.core) > 1 and any(c.isalpha() for c in sp.core))
+        if sum(inner) > 1 and sum(inner) * 2 > words:
+            inner = [False] * len(spans)
+        quotes = [(m.start(), m.end())
+                  for m in re.finditer(r'“[^”\n]+”|‘[^’\n]+’|"[^"\n]+"', line)]
+        protected_starts = {a for a, _b in protected}
         new_cores: list[str] = []
         punct_chars: list[str] = []
         prev_terminal = False
         deferred_terminal = ""  # dấu kết bị chặn trước protected span cuối dòng
         for idx, (span, pid, cid) in enumerate(zip(spans, p_ids, c_ids, strict=True)):
-            trail = line[span.core_end:span.token_end]
-            if (span.verbatim or (mode in ("preserve", "stream") and span.core != span.core.lower())
+            trail = trails[idx]
+            if (span.verbatim or inner[idx]
+                    or (mode in ("preserve", "stream") and span.core != span.core.lower())
                     or (keep_caps and len(span.core) > 1 and span.core.isupper())):
                 new_core = span.core
             else:
                 new_core = apply_case(span.core.lower(), CASE_LABELS[cid])
-            if not span.verbatim and (prev_terminal or (idx == 0 and capitalize_first)):
+            if (not (span.verbatim or inner[idx] or _DIGIT_UNIT_RE.match(span.core))
+                    and (prev_terminal or (idx == 0 and capitalize_first))):
                 new_core = _upper_first_alpha(new_core)
             punct_char = ""
             if not any(ch in trail for ch in ".,;:?!"):
                 label = PUNCT_LABELS[pid]
                 if label != "NONE":
                     punct_char = label
-            if punct_char and any(a <= span.token_start and span.token_end <= b for a, b in curly_quotes):
-                punct_char = ""  # literal ở trong nháy cong: giữ nguyên, không chèn dấu mới
+            if punct_char and (_NO_MARK_BEFORE_RE.match(line, span.token_end)
+                               or any(a < span.token_end <= b for a, b in quotes)):
+                punct_char = ""  # lời trong nháy: chỉ sửa hoa/thường, không chèn dấu mới
             if punct_char in (".", "?", "!"):
                 gap_end = spans[idx + 1].token_start if idx < len(spans) - 1 else len(line)
                 if any(span.core_end <= a < gap_end for a, _b in protected):
                     deferred_terminal = punct_char
                     punct_char = ""  # không chèn dấu kết trước code/URL/email/quoted (kể cả cuối dòng)
+            if span.token_end in protected_starts:
+                punct_char = ""  # token dính liền URL/email/literal
             if mode == "stream" and idx == len(spans) - 1:
                 punct_char = ""  # stream: không ép dấu câu kết đoạn ở token cuối
             new_cores.append(new_core)
@@ -233,24 +269,22 @@ class Restorer:
             prev_terminal = punct_char in (".", "?", "!") or any(ch in trail for ch in ".?!")
         out = apply_span_edits(line, spans, new_cores, punct_chars)
         if (deferred_terminal and mode == "restore" and out.strip()
-                and not out.rstrip().endswith((".", "?", "!"))):
-            out = out.rstrip() + deferred_terminal  # dời dấu kết ra SAU email/URL
+                and not out.rstrip().endswith(tuple(".,;:?!"))):
+            out = _append_mark(out, deferred_terminal)  # dời dấu kết ra SAU email/URL
         if ensure_final_period and out.strip() and not out.rstrip().endswith((".", "?", "!")):
-            out = out.rstrip() + "."
-        if not self._integrity_ok(line, out, spans, protected):
+            out = _append_mark(out, ".")
+        if not self._integrity_ok(line, out, spans, protected, new_cores):
             # Fallback an toàn: không trả output đã thay đổi lexical content; chỉ viết hoa
             # âm tiết prose đầu (không đụng URL/code/số ở đầu dòng).
             sp = spans[0]
-            if capitalize_first and not sp.verbatim:
+            if capitalize_first and not (sp.verbatim or inner[0] or _DIGIT_UNIT_RE.match(sp.core)):
                 return line[:sp.core_start] + _upper_first_alpha(sp.core) + line[sp.core_end:]
             return line
         return out
 
     @staticmethod
-    def _integrity_ok(original: str, restored: str, spans, protected) -> bool:
-        in_cores = [sp.core.lower() for sp in spans]
-        out_spans = syllable_spans(restored, split_protected_spans(restored))
-        if [sp.core.lower() for sp in out_spans] != in_cores:
+    def _integrity_ok(original: str, restored: str, spans, protected, new_cores) -> bool:
+        if any(new.lower() != sp.core.lower() for sp, new in zip(spans, new_cores, strict=True)):
             return False
         pos = 0
         for a, b in protected:

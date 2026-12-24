@@ -218,3 +218,131 @@ def test_restore_is_stable_on_its_own_output():
                      "tuy nhiên các chuyên gia khuyến cáo người dân vẫn cần giữ thói quen đeo khẩu trang"):
             once = r.restore(text)
             assert r.restore(once) == once, once
+
+
+def _fake_restorer(punct=0, case=0):
+    """Restorer với model giả (mọi âm tiết cùng một nhãn): test riêng luật dựng lại văn bản."""
+    from cuncapu.infer import Restorer
+    r = Restorer.__new__(Restorer)
+    r.predict_labels = lambda sylls, *_margin: ([punct] * len(sylls), [case] * len(sylls))
+    return r
+
+
+@pytest.mark.parametrize("text,expected", [
+    # chữ hoa bên trong từ là cố ý, kể cả ở đầu câu
+    ("tôi dùng YouTube, GitHub và macOS", "Tôi dùng YouTube, GitHub và macOS"),
+    ("mẹ mua NaCl rồi. iPhone hỏng", "Mẹ mua NaCl rồi. iPhone hỏng"),
+    ("iOS 17", "iOS 17"), ("eBay là gì", "eBay là gì"),
+    # dòng toàn hoa hoặc hoa/thường ngẫu nhiên vẫn được khôi phục
+    ("HÔM NAY TRỜI ĐẸP", "Hôm nay trời đẹp"), ("hÔm nAy tRời đẹp", "Hôm nay trời đẹp"),
+    # đầu câu: số dính đơn vị giữ nguyên, số thứ tự thì không
+    ("50kg gạo", "50kg gạo"), ("8h30 sáng họp. 10h về", "8h30 sáng họp. 10h về"),
+    ("1.mở máy", "1.Mở máy"), ("1,5kg thịt. 10-15kg gạo", "1,5kg thịt. 10-15kg gạo"),
+    ("µm là đơn vị", "µm là đơn vị"),  # "Μ" (mu hoa) là chữ khác
+    # dấu rời kết thúc câu như dấu dính
+    ("hôm nay trời đẹp . tôi đi chơi", "Hôm nay trời đẹp . Tôi đi chơi"),
+    ("trời đẹp\u00a0. tôi đi", "Trời đẹp\u00a0. Tôi đi"),
+])
+def test_case_rules(text, expected):
+    r = _fake_restorer()
+    assert r.restore(text) == expected
+    assert r.restore(expected) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    # không nhân đôi dấu rời
+    ("trời đẹp . tôi vui !", "Trời, đẹp . Tôi, vui !"),
+    ("cái gì ??? thật à", "Cái, gì ??? Thật, à,"),
+    ("đẹp\u00a0! ở mỹ\u00a0(florida)", "Đẹp\u00a0! Ở, mỹ\u00a0(florida),"),
+    # URL/email dính trong token: token kết thúc trước nó và không nhận dấu
+    ("vào link:https://youtu.be/AbCdE xem", "Vào, link:https://youtu.be/AbCdE xem,"),
+    ("đặt url=https://a.vn/B nhé", "Đặt, url=https://a.vn/B nhé,"),
+    ("gửi email:hr@Company.com nhé", "Gửi, email:hr@Company.com nhé,"),
+    # không chèn dấu trước "(" và gạch ngang rời
+    ("ở florida (mỹ) rồi", "Ở, florida (mỹ), rồi,"),
+    ("học bài — mai thi – rồi - nghỉ", "Học, bài — mai, thi – rồi - nghỉ,"),
+])
+def test_mark_rules(text, expected):
+    assert _fake_restorer(punct=1).restore(text) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    # lời trong nháy (thẳng hoặc cong): chỉ sửa hoa/thường, không chèn dấu
+    ('nói "hà nội đẹp" rồi', 'Nói, "Hà Nội Đẹp" Rồi,'),
+    ("nói “hà nội đẹp” rồi", "Nói, “Hà Nội Đẹp” Rồi,"),
+    # literal: nội dung toàn ASCII hoặc sát { } [ ] = hay '":'
+    ('bấm "save as" đi', 'Bấm, "save as" Đi,'),
+    ('là {"tên": "hà nội", "số": "một"}', 'Là, {"tên": "hà nội", "số": "một"}'),
+    ('gán ["hà nội"] đi', 'Gán, ["hà nội"] Đi,'),
+    ('biến="hà nội" đi', 'Biến="hà nội" Đi,'),
+])
+def test_quote_rules(text, expected):
+    assert _fake_restorer(punct=1, case=1).restore(text) == expected
+
+
+def test_corrupted_output_is_rejected(monkeypatch):
+    from cuncapu import infer
+    from cuncapu.features import split_protected_spans, syllable_spans
+    line = "giá 3.5 triệu xem https://a.vn/AbC"
+    protected = split_protected_spans(line)
+    spans = syllable_spans(line, protected)
+    cores = [sp.core for sp in spans]
+    ok = infer.Restorer._integrity_ok
+    assert ok(line, line, spans, protected, cores)
+    assert not ok(line, line.replace("AbC", "abc"), spans, protected, cores)
+    assert not ok(line, line, spans, protected, [c.replace("3.5", "35") for c in cores])
+    monkeypatch.setattr(infer, "apply_case", lambda syl, _case: syl[:-1])
+    assert _fake_restorer(punct=1).restore("hôm nay vui") == "Hôm nay vui"  # fallback an toàn
+
+
+def test_many_urls_on_one_line_scan_fast():
+    import time
+
+    from cuncapu.features import split_protected_spans, syllable_spans
+    text = 'xem https://a.vn/x rồi nói "abc" nhé ' * 4000
+    start = time.perf_counter()
+    assert len(syllable_spans(text, split_protected_spans(text))) == 16000
+    assert split_protected_spans("a" * 200_000) == []  # một token rất dài (base64)
+    assert time.perf_counter() - start < 2  # thường ~0,1 s; quét bậc hai mất ~6 s
+
+
+def test_line_ends_are_kept():
+    r = _fake_restorer(punct=2)
+    # dấu kết dời ra sau URL: trước "\r", và không đứng sau dấu có sẵn
+    assert r.restore("xem https://a.vn/x\r\nxem https://a.vn/x rồi:") == "Xem https://a.vn/x.\r\nXem https://a.vn/x rồi:"
+    assert _fake_restorer().restore("xin chào\r\n", ensure_final_period=True) == "Xin chào.\r\n"
+    assert _fake_restorer().restore("một\r\nhai\r\n\r\nba", join_lines=True) == "Một\r\nhai\r\n\r\nBa"
+
+
+def test_detached_marks_count_as_punctuated_input():
+    from cuncapu.features import PUNCTUATED_MIN_MARGIN
+    r, margins = _fake_restorer(), []
+    r.predict_labels = lambda sylls, margin, _case=None: margins.append(margin) or ([0] * len(sylls), [0] * len(sylls))
+    r.restore("trời đẹp . tôi đi chơi\ntrời đẹp tôi đi chơi")
+    assert margins == [PUNCTUATED_MIN_MARGIN, 0.0]
+
+
+@pytest.mark.skipif(not HAS_MODEL, reason="models/cun-capu.onnx not populated (release pending)")
+def test_glued_url_does_not_block_the_rest_of_the_line():
+    from cuncapu import Restorer
+    with Restorer(model_dir=PUBLIC / "models") as r:
+        out = r.restore("bạn vào link:https://youtu.be/AbCdE xem đi hôm nay hà nội mưa to quá")
+        assert "link:https://youtu.be/AbCdE xem" in out and "Hà Nội" in out, out
+
+
+def test_deliberate_case_changes_only_with_a_clear_margin():
+    import numpy as np
+    from cuncapu.features import CASED_MIN_MARGIN, predict_windows
+
+    def run(gap):
+        case = np.zeros((1, 5), np.float32)
+        case[0, 0] = gap  # model: lower
+        return lambda _chunk: (np.zeros((1, 6), np.float32), case)
+    assert predict_windows(run(CASED_MIN_MARGIN - 0.1), ["nam"], 0.0, [1])[1] == [1]
+    assert predict_windows(run(CASED_MIN_MARGIN + 0.1), ["nam"], 0.0, [1])[1] == [0]
+    assert predict_windows(run(0.1), ["nam"], 0.0, [-1])[1] == [0]
+    r, seen = _fake_restorer(), []
+    r.predict_labels = lambda sylls, _margin, case=None: seen.append(case) or ([0] * len(sylls), [0] * len(sylls))
+    for line in ("Tôi gặp anh Nam, rồi về.", "tôi gặp anh nam, rồi về.", "Tôi Gặp Anh Nam, rồi về.", "Tôi gặp anh Nam"):
+        r.restore(line)
+    assert seen == [[1, 0, 0, 1, 0, 0], None, None, None]

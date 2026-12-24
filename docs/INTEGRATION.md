@@ -150,7 +150,8 @@ validate against `tests/golden.json` before shipping.
    the punct mark with no preceding space, then the **mandatory sentence-case
    rule**: uppercase the first letter of the text and of the syllable after
    every `. ? !`. The model predicts *intrinsic* case (names, acronyms) only,
-   so never uppercase after `,`/`:` yourself. The reference wrappers also do
+   so never uppercase after `,`/`:` yourself. Tokens like `50kg` and `iPhone`
+   keep their case (see contract doc). The reference wrappers also do
    span-preserving reconstruction (code, URLs, emails protected; numbers,
    dates, paths sent to the model but copied verbatim). `tests/golden.json`
    pins the reference behavior — validate your port against it.

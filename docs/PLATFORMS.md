@@ -22,5 +22,5 @@ runtime of choice; step-by-step for each platform:
 Only Verified rows were executed end-to-end during release QA.
 Relocation: copy any `.onnx` together with the release's `vocab.json` (and
 `manifest.json` for hashes) anywhere; no absolute paths are baked into the
-model. All four artifacts in a release share the same `vocab.json` — never
+model. All model files of a release share the same `vocab.json` — never
 mix a model file with another release's vocab.

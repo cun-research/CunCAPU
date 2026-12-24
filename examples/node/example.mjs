@@ -72,16 +72,21 @@ function applyCase(syl, c) {
   if (c === "upper_-1") return chars.slice(0, -1).join("").toUpperCase() + chars[chars.length - 1];
   return syl.toLowerCase();
 }
+// "YouTube", "mRNA": chữ hoa sau ký tự đầu và có chữ thường là cố ý, giữ nguyên bề mặt.
+const hasInnerCapital = (s) => /^.+\p{Lu}/u.test(s) && /\p{Ll}/u.test(s);
 function restoreFromLabels(sylls, pIds, cIds) {
-  return sylls.map((s, i) => applyCase(s.toLowerCase(), CASES[cIds[i]]) +
-    (PUNCT[pIds[i]] === "NONE" ? "" : PUNCT[pIds[i]])).join(" ");
-}
-function sentenceCaps(text) {
-  let out = text;
-  for (let i = 0; i < out.length; i++) {
-    if (/[\p{L}]/u.test(out[i])) { out = out.slice(0, i) + out[i].toUpperCase() + out.slice(i + 1); break; }
-  }
-  return out.replace(/([.?!]\s+)(\S)/g, (_, a, b) => a + b.toUpperCase());
+  let inner = sylls.map(hasInnerCapital);
+  const count = inner.filter(Boolean).length;
+  const words = sylls.filter((s) => [...s].length > 1 && /\p{L}/u.test(s)).length;
+  if (count > 1 && count * 2 > words) inner = inner.map(() => false);  // hoa/thường ngẫu nhiên
+  return sylls.map((s, i) => {
+    let word = inner[i] ? s : applyCase(s.toLowerCase(), CASES[cIds[i]]);
+    // Hoa đầu văn bản + sau . ? ! là luật bắt buộc của contract (model học hoa nội tại);
+    // trừ token giữ nguyên ở trên và số dính đơn vị ("50kg", "8h30", "1,5kg").
+    const start = i === 0 || ".?!".includes(PUNCT[pIds[i - 1]]);
+    if (start && !inner[i] && !/^\P{L}*\d\p{L}/u.test(s)) word = word.replace(/\p{L}/u, (c) => c.toUpperCase());
+    return word + (PUNCT[pIds[i]] === "NONE" ? "" : PUNCT[pIds[i]]);
+  }).join(" ");
 }
 
 // Cửa sổ như features.window_plan: một lượt tới 512 âm tiết; dài hơn thì cửa sổ
@@ -120,8 +125,7 @@ async function restore(session, text) {
       cIds.push(bc);
     }
   }
-  // Hoa đầu văn bản + sau . ? ! là luật bắt buộc của contract (model học hoa nội tại).
-  return sentenceCaps(restoreFromLabels(sylls, pIds, cIds));
+  return restoreFromLabels(sylls, pIds, cIds);
 }
 
 // Mặc định: balanced INT8 (khuyên dùng). Đổi bản nén:

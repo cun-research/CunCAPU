@@ -560,7 +560,7 @@
    },
    {
     "syllable": "việt",
-    "punct": "NONE",
+    "punct": ",",
     "case": "capital"
    },
    {
@@ -589,7 +589,7 @@
     "case": "lower"
    }
   ],
-  "restored": "Để học tốt tiếng Việt bạn cần đọc nhiều sách."
+  "restored": "Để học tốt tiếng Việt, bạn cần đọc nhiều sách."
  },
  {
   "text": "bảo hiểm y tế hộ gia đình đóng theo mức tham chiếu",
@@ -761,7 +761,7 @@
    },
    {
     "syllable": "chào",
-    "punct": "NONE",
+    "punct": ",",
     "case": "lower"
    },
    {
@@ -805,7 +805,7 @@
     "case": "lower"
    }
   ],
-  "restored": "Xin chào tôi là trợ lý tiếng Việt của bạn."
+  "restored": "Xin chào, tôi là trợ lý tiếng Việt của bạn."
  },
  {
   "text": "khoa học công nghệ đang thay đổi thế giới",
@@ -1820,7 +1820,7 @@
    },
    {
     "syllable": "chào",
-    "punct": "NONE",
+    "punct": ",",
     "case": "lower"
    },
    {
@@ -1849,7 +1849,7 @@
     "case": "lower"
    }
   ],
-  "restored": "Xin chào hôm nay bạn thế nào?"
+  "restored": "Xin chào, hôm nay bạn thế nào?"
  },
  {
   "text": "hà nội là thủ đô của việt nam tôi yêu nó",

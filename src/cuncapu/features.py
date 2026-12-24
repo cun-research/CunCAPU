@@ -169,8 +169,8 @@ class SylSpan:
 _CODE_FENCE_RE = re.compile(r"```.*?```", re.S)
 _INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 _URL_RE = re.compile(r'https?://[^\s<>"\']+|www\.[^\s<>"\']+')
-_EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_QUOTED_RE = re.compile(r'"[^"\n]+"')  # literal trong nháy thẳng (vd giá trị JSON) giữ nguyên
+_EMAIL_RE = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_QUOTED_RE = re.compile(r'"[^"\n]+"')  # chỉ được bảo vệ khi là literal, xem _is_literal_quote
 _PROTECTED_RES = [_CODE_FENCE_RE, _INLINE_CODE_RE, _URL_RE, _EMAIL_RE, _QUOTED_RE]
 _NUMBERISH_RE = re.compile(
     r"(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?"
@@ -185,12 +185,25 @@ _PATH_TOKEN_RE = re.compile(
 )
 
 
+def _is_literal_quote(text: str, a: int, b: int) -> bool:
+    """Nháy thẳng text[a:b] là literal (JSON, code, lệnh) khi nội dung toàn ASCII hoặc đứng sát
+    { } [ ] = hay '":'; còn lại là lời văn, vào model như nháy cong."""
+    if text[a:b].isascii():
+        return True
+    while a and text[a - 1].isspace():
+        a -= 1
+    while text[b:b + 1].isspace():
+        b += 1
+    return text.endswith((*"{}[]=", '":'), 0, a) or text.startswith(tuple("{}[]=:"), b)
+
+
 def split_protected_spans(text: str) -> list[tuple[int, int]]:
-    """Các span (start,end) phải giữ nguyên văn: code fence/inline, URL, email."""
+    """Các span (start,end) phải giữ nguyên văn: code fence/inline, URL, email, literal trong nháy."""
     found: list[tuple[int, int, int]] = []
     for prio, rx in enumerate(_PROTECTED_RES):
         for m in rx.finditer(text):
-            found.append((m.start(), m.end(), prio))
+            if rx is not _QUOTED_RE or _is_literal_quote(text, m.start(), m.end()):
+                found.append((m.start(), m.end(), prio))
     found.sort(key=lambda x: (x[0], x[2]))
     accepted: list[tuple[int, int]] = []
     occupied_end = -1
@@ -201,22 +214,24 @@ def split_protected_spans(text: str) -> list[tuple[int, int]]:
     return accepted
 
 
-def _in_spans(pos: int, spans: list[tuple[int, int]]) -> bool:
-    return any(a <= pos < b for a, b in spans)
-
-
 def syllable_spans(text: str, protected: list[tuple[int, int]]) -> list[SylSpan]:
-    """Âm tiết có span trong text gốc; bỏ qua protected spans. Số liệu và token
+    """Âm tiết có span trong text gốc; bỏ qua protected spans (danh sách đã sắp xếp của
+    split_protected_spans), token dính liền protected span kết thúc ngay trước nó. Số liệu và token
     dạng đường dẫn VẪN vào model (verbatim=True: giữ nguyên chữ, chỉ nhận dấu câu
     sau nó) — bỏ chúng khỏi input từng làm model đặt dấu sai chỗ ("năm, 1945")."""
     out: list[SylSpan] = []
+    k = 0  # protected span đầu tiên kết thúc sau vị trí đang xét
     for m in re.finditer(r"\S+", text):
         a, b = m.start(), m.end()
         i = a
         while i < b and text[i] in _LEAD_STRIP:
             i += 1
-        if _in_spans(i, protected):  # theo đầu core: "(https://x.com)" cũng được bảo vệ
-            continue
+        while k < len(protected) and protected[k][1] <= i:
+            k += 1
+        if k < len(protected):
+            if protected[k][0] <= i:  # theo đầu core: "(https://x.com)" cũng được bảo vệ
+                continue
+            b = min(b, protected[k][0])  # "link:https://x.com" -> token "link:"
         j = b
         while j > i and text[j - 1] in _TRAIL_STRIP:
             j -= 1
@@ -279,12 +294,17 @@ def window_plan(n: int, window: int = WINDOW, context: int = CONTEXT) -> list[tu
 
 # Input that already carries punctuation: insert a mark only when its logit beats NONE by
 # this margin (human-written text keeps its own punctuation; restore(restore(x)) == restore(x)).
-PUNCTUATED_MIN_MARGIN = 1.5
+PUNCTUATED_MIN_MARGIN = 2.5
+# Line that is punctuated and already has deliberate capitals: change the case of a word only when
+# the new case beats the present one by this margin.
+CASED_MIN_MARGIN = 3.0
 
 
-def predict_windows(run, syllables: list[str], min_margin: float = 0.0) -> tuple[list[int], list[int]]:
+def predict_windows(run, syllables: list[str], min_margin: float = 0.0,
+                    case_now: list[int] | None = None) -> tuple[list[int], list[int]]:
     """run(chunk) -> (punct_logits [T,6], case_logits [T,5]) của một chuỗi; ghép theo window_plan.
-    min_margin > 0: nhãn dấu khác NONE chỉ giữ khi logit vượt NONE ít nhất min_margin."""
+    min_margin > 0: nhãn dấu khác NONE chỉ giữ khi logit vượt NONE ít nhất min_margin.
+    case_now: id kiểu chữ đang có (-1 = không rõ), chỉ đổi khi logit vượt nó ít nhất CASED_MIN_MARGIN."""
     p_out: list[int] = []
     c_out: list[int] = []
     if not syllables:
@@ -296,7 +316,9 @@ def predict_windows(run, syllables: list[str], min_margin: float = 0.0) -> tuple
         if min_margin > 0:
             arg = arg * ((p.max(-1) - p[:, 0]) >= min_margin)
         p_out += arg.tolist()
-        c_out += c.argmax(-1).tolist()
+        for k, new in enumerate(c.argmax(-1).tolist(), s + lo):
+            now = case_now[k] if case_now else -1
+            c_out.append(now if now >= 0 and c[k - s - lo, new] - c[k - s - lo, now] < CASED_MIN_MARGIN else new)
     return p_out, c_out
 
 
