@@ -351,11 +351,11 @@
    },
    {
     "syllable": "qua",
-    "punct": ".",
+    "punct": "NONE",
     "case": "lower"
    }
   ],
-  "restored": "Tổng thống Mỹ phát biểu trước Quốc hội hôm qua."
+  "restored": "Tổng thống Mỹ phát biểu trước Quốc hội hôm qua"
  },
  {
   "text": "thành phố hồ chí minh là trung tâm kinh tế lớn nhất cả nước",
@@ -1261,7 +1261,7 @@
    {
     "syllable": "quốc",
     "punct": "NONE",
-    "case": "lower"
+    "case": "capital"
    },
    {
     "syllable": "gia",
@@ -1299,7 +1299,7 @@
     "case": "lower"
    }
   ],
-  "restored": "Thư viện quốc gia lưu giữ nhiều tài liệu quý."
+  "restored": "Thư viện Quốc gia lưu giữ nhiều tài liệu quý."
  },
  {
   "text": "trường đại học bách khoa hà nội tuyển sinh năm nay",
@@ -1340,7 +1340,7 @@
    {
     "syllable": "khoa",
     "punct": "NONE",
-    "case": "capital"
+    "case": "lower"
    },
    {
     "syllable": "hà",
@@ -1369,11 +1369,11 @@
    },
    {
     "syllable": "nay",
-    "punct": ".",
+    "punct": "NONE",
     "case": "lower"
    }
   ],
-  "restored": "Trường Đại học Bách Khoa Hà Nội tuyển sinh năm nay."
+  "restored": "Trường Đại học Bách khoa Hà Nội tuyển sinh năm nay"
  },
  {
   "text": "hệ thống giao thông công cộng cần được cải thiện",
@@ -1517,11 +1517,11 @@
    },
    {
     "syllable": "gian",
-    "punct": ".",
+    "punct": "NONE",
     "case": "lower"
    }
   ],
-  "restored": "Dịch vụ công trực tuyến giúp người dân tiết kiệm thời gian."
+  "restored": "Dịch vụ công trực tuyến giúp người dân tiết kiệm thời gian"
  },
  {
   "text": "chuyến tàu đêm rời ga lúc nửa đêm",
@@ -2066,6 +2066,226 @@
   "restored": "Hôm nay chính phủ họp bàn về việc xây dựng thêm\nnhiều trường học mới ở các tỉnh miền núi phía Bắc."
  },
  {
+  "text": "danh sách cần mua\n- hai cân gạo\n- một chai nước mắm\n- trứng gà\n\nnhớ mua trước sáu giờ chiều nhé",
+  "syllables": [
+   "danh",
+   "sách",
+   "cần",
+   "mua",
+   "hai",
+   "cân",
+   "gạo",
+   "một",
+   "chai",
+   "nước",
+   "mắm",
+   "trứng",
+   "gà",
+   "nhớ",
+   "mua",
+   "trước",
+   "sáu",
+   "giờ",
+   "chiều",
+   "nhé"
+  ],
+  "tags": [
+   {
+    "syllable": "danh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sách",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cần",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mua",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hai",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "cân",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "gạo",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "một",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "chai",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nước",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mắm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trứng",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "gà",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhớ",
+    "punct": "NONE",
+    "case": "capital"
+   },
+   {
+    "syllable": "mua",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trước",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sáu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "giờ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chiều",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhé",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Danh sách cần mua\n- Hai cân gạo\n- Một chai nước mắm\n- Trứng gà\n\nNhớ mua trước sáu giờ chiều nhé."
+ },
+ {
+  "text": "- anh ăn cơm chưa\n- em ăn rồi còn anh\n- anh vừa về tới nhà",
+  "syllables": [
+   "anh",
+   "ăn",
+   "cơm",
+   "chưa",
+   "em",
+   "ăn",
+   "rồi",
+   "còn",
+   "anh",
+   "anh",
+   "vừa",
+   "về",
+   "tới",
+   "nhà"
+  ],
+  "tags": [
+   {
+    "syllable": "anh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ăn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cơm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chưa",
+    "punct": "?",
+    "case": "lower"
+   },
+   {
+    "syllable": "em",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ăn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "rồi",
+    "punct": ",",
+    "case": "lower"
+   },
+   {
+    "syllable": "còn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "anh",
+    "punct": ".",
+    "case": "lower"
+   },
+   {
+    "syllable": "anh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "vừa",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "về",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tới",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhà",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "- Anh ăn cơm chưa?\n- Em ăn rồi, còn anh.\n- Anh vừa về tới nhà."
+ },
+ {
   "text": "giới thiệu chung\ntrường được thành lập năm 1995 với hơn hai trăm học sinh",
   "syllables": [
    "giới",
@@ -2103,7 +2323,7 @@
    {
     "syllable": "trường",
     "punct": "NONE",
-    "case": "lower"
+    "case": "capital"
    },
    {
     "syllable": "được",
@@ -2161,7 +2381,7 @@
     "case": "lower"
    }
   ],
-  "restored": "Giới thiệu chung\ntrường được thành lập năm 1995 với hơn hai trăm học sinh."
+  "restored": "Giới thiệu chung\nTrường được thành lập năm 1995 với hơn hai trăm học sinh."
  },
  {
   "text": "ừ thì ờ tôi nghĩ là ừm cái này ờ nó cũng không khó lắm đâu",

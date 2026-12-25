@@ -1,94 +1,102 @@
-# CunCAPU — NLP tiếng Việt cho Cún Research
+# CunCAPU: dấu câu và chữ hoa tiếng Việt
 
-Phục hồi chữ hoa và dấu câu cho tiếng Việt, đóng gói dưới dạng ONNX nhỏ gọn.
+`hà nội là thủ đô của việt nam bạn đến đó chưa` → `Hà Nội là thủ đô của Việt Nam. Bạn đến đó chưa?`
 
-Phiên bản v1.2.0. Có gì mới và so với bản trước thế nào: [ghi chú phát hành](RELEASE_NOTES.vi.md).
+Các model nhỏ khôi phục dấu câu và chữ hoa cho văn bản tiếng Việt, chạy offline trên CPU.
 
-[Model trên Hugging Face](https://huggingface.co/cun-research/CunCAPU) · [English](README.md)
+Từ v1.3.0, một thư viện Rust làm toàn bộ công việc: chương trình và DLL cho Windows, thư viện cho Android, WebAssembly cho
+trình duyệt, và gói Python. Không cần ONNX Runtime, NumPy hay mạng.
 
-## Cún Research
+Phiên bản v1.3.0. Có gì mới: [ghi chú phát hành](RELEASE_NOTES.vi.md).
 
-Cún Research xây dựng các mô hình NLP tiếng Việt nhỏ, chạy offline: distill tri thức
-từ teacher mạnh sang student gọn, dùng ONNX làm định dạng triển khai và giữ pipeline
-train có thể tái lập.
+[Model trên Hugging Face](https://huggingface.co/cun-research/CunCAPU) · [English](README.md) · [Dùng trên mọi nền tảng](docs/INTEGRATION.md) · [Tải về](https://github.com/cun-research/CunCAPU/releases)
 
-## Tổng quan dự án
+## Dùng nhanh
 
-Mạng tích chập (TCN dilated) gồm embedding âm tiết, một CNN ký tự nhỏ và hai đầu ra: dấu đứng sau mỗi âm tiết và kiểu chữ hoa. base: hidden 288, emb 160, 12 khối, dilation 1–32; lite: hidden 128, emb 80, 10 khối, dilation 1–32; max: hidden 288, emb 160, 12 khối, dilation 1–32. Mọi file dùng chung một bộ từ vựng.
+Windows, không cần Python (`cuncapu-<version>-windows-x64.zip` ở trang release):
 
-## Tính năng chính
-
-- Model ONNX nhỏ, có nhiều cỡ, không cần server.
-- Tiền xử lý tiếng Việt và bảo vệ span đặc biệt.
-- Inference CPU qua ONNX Runtime; có SDK Python/Node tuỳ chọn.
-- Dùng chung hợp đồng ONNX với pipeline của Cún.
-
-## Cài đặt
-
-```bash
-pip install .
+```bat
+chcp 65001
+echo hà nội là thủ đô của việt nam | cuncapu.exe
+cuncapu.exe in.txt > out.txt
 ```
 
-Với runtime không phải Python, copy thư mục `models/` và làm theo
-`docs/ONNX_CONTRACT.md`.
-
-## Bắt đầu nhanh
+Python 3.10 trở lên, Linux x86-64 và Windows x64 (wheel ở trang release, có sẵn model):
 
 ```python
 from cuncapu import Restorer
-m = Restorer(model_dir="models")
-print(m.restore("hà nội là thủ đô của việt nam"))
+
+r = Restorer()
+r.restore("hà nội là thủ đô của việt nam")      # 'Hà Nội là thủ đô của Việt Nam.'
+r.restore_batch(texts)                          # dùng hết CPU
 ```
 
-## Tải model
+Android, trình duyệt, Node.js, C, C++, C#, Java, Rust: [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+Văn bản nhiều dòng nên đưa vào nguyên khối: model đọc dấu xuống dòng và tự quyết định câu có hết ở đó không.
+Chỉ dấu câu và chữ hoa thay đổi. URL, email và code được giữ nguyên.
+
+## Model
 
 | Model | File | Kiểu số | Tham số | Dung lượng |
 |---|---|---|---:|---:|
-| base (nên dùng) | `cun-capu.onnx` | INT8 | 7,070,763 | 7.25 MB |
-| lite | `cun-capu-lite.onnx` | INT8 | 2,191,867 | 2.30 MB |
-| max | `cun-capu-max.onnx` | FP32 | 7,070,763 | 28.27 MB |
+| base (nên dùng) | `cun-capu.onnx` | INT8 | 10,244,643 | 10.43 MB |
+| lite | `cun-capu-lite.onnx` | INT8 | 3,248,899 | 3.36 MB |
+| max | `cun-capu-max.onnx` | INT8 | 18,928,675 | 19.20 MB |
 
-`max` là trọng số độ chính xác đầy đủ (FP32) của base. Mọi file dùng chung một `vocab.json`.
+`max` là model INT8 lớn hơn, `lite` là model nhỏ hơn. Mọi file dùng chung một `vocab.json`.
 
-- Hugging Face: https://huggingface.co/cun-research/CunCAPU
+File là ONNX thông thường nên runtime khác cũng chạy được: [docs/ONNX_CONTRACT.md](docs/ONNX_CONTRACT.md).
 
-## Benchmark
+**Chuyển từ v1.2:** `restore()` và `restore_batch()` dùng như cũ. Tuỳ chọn `providers`, hàm `capu_syllables`,
+`restore_from_labels` và các module `cuncapu.infer`, `cuncapu.features` đã bỏ. Văn bản nhiều dòng có thể cho kết quả khác, vì
+model nay thấy dấu xuống dòng.
+
+## Kết quả
 
 | File | Dung lượng | Câu viết tay, khớp cả câu | Held-out, joint acc | Wikipedia 1, joint acc | Wikipedia 2, joint acc |
 |---|---:|---:|---:|---:|---:|
-| `cun-capu.onnx` (INT8) | 7.25 MB | 0.92 | 0.9819 | 0.9335 | 0.9189 |
-| `cun-capu-lite.onnx` (INT8) | 2.30 MB | 0.84 | 0.9776 | 0.9232 | 0.9087 |
-| `cun-capu-max.onnx` (FP32) | 28.27 MB | 0.92 | 0.9819 | 0.9331 | 0.9194 |
+| `cun-capu.onnx` (INT8) | 10.43 MB | 0.88 | 0.9816 | 0.9329 | 0.9202 |
+| `cun-capu-lite.onnx` (INT8) | 3.36 MB | 0.84 | 0.9772 | 0.9234 | 0.9078 |
+| `cun-capu-max.onnx` (INT8) | 19.20 MB | 0.88 | 0.9815 | 0.9333 | 0.9216 |
 
 Câu viết tay: 25 câu. Held-out: văn bản chưa thấy do viBERT-CAPU gán nhãn. Wikipedia: văn bản thật không dùng để train. Joint acc tính một âm tiết là đúng khi cả dấu và chữ hoa đều đúng.
 
-viBERT-CAPU (dựa trên BERT) lớn hơn base 16 đến 63 lần và chậm hơn 54 đến 156 lần trên CPU. F1 dấu phẩy trên đoạn web: base 0.643, max 0.641, viBERT-CAPU 0.631. lite nhỏ hơn base 3.2 lần và nhanh hơn 2.2 lần.
+viBERT-CAPU (dựa trên BERT) lớn hơn base 11 đến 44 lần và chậm hơn 72 đến 208 lần trên CPU. F1 dấu phẩy trên đoạn web: base 0.651, max 0.652, viBERT-CAPU 0.631. lite nhỏ hơn base 3.1 lần và nhanh hơn 3.2 lần.
 
-### v1.2.0 so với v1.1.0
+### v1.3.0 so với v1.2.0
 
-Cột v1.1.0 và cột v1.2.0 được đo trên cùng một máy, cùng bộ chấm, CPU 1 luồng. v1.1.0 được đo lại cho lần so sánh này. Số nào kém đi vẫn ghi nguyên như đo được.
+Cột v1.2.0 và cột v1.3.0 được đo trên cùng một máy, cùng bộ chấm, CPU 1 luồng. v1.2.0 được đo lại cho lần so sánh này. Số nào kém đi vẫn ghi nguyên như đo được.
 
-| Bộ test | base v1.1.0 | base v1.2.0 | lite v1.1.0 | lite v1.2.0 | max v1.1.0 | max v1.2.0 |
+| Bộ test | base v1.2.0 | base v1.3.0 | lite v1.2.0 | lite v1.3.0 | max v1.2.0 | max v1.3.0 |
 |---|---:|---:|---:|---:|---:|---:|
-| 6 bài văn, theo đoạn (28): word acc / F1 dấu câu | 0.938 / 0.697 | 0.941 / 0.711 | 0.928 / 0.651 | 0.925 / 0.628 | 0.938 / 0.697 | 0.939 / 0.704 |
-| Wikipedia, bài không dùng để train, theo đoạn (300): word acc / F1 dấu câu | 0.935 / 0.726 | 0.936 / 0.737 | 0.921 / 0.672 | 0.923 / 0.685 | 0.935 / 0.727 | 0.937 / 0.740 |
-| web, tập test FineWeb-2, theo đoạn (300): word acc / F1 dấu câu | 0.931 / 0.673 | 0.937 / 0.707 | 0.920 / 0.625 | 0.925 / 0.645 | 0.930 / 0.672 | 0.937 / 0.704 |
-| gõ không dấu: word acc / F1 dấu câu | 0.914 / 0.609 | 0.923 / 0.655 | 0.899 / 0.530 | 0.905 / 0.569 | 0.914 / 0.612 | 0.923 / 0.653 |
-| ngắt dòng tuỳ ý, gọi mặc định: word acc / F1 dấu câu | 0.788 / 0.334 | 0.933 / 0.703 | 0.779 / 0.302 | 0.916 / 0.628 | 0.788 / 0.333 | 0.933 / 0.700 |
-| 26 bộ ngoài miền, trung bình: word acc / F1 dấu câu | 0.897 / 0.589 | 0.913 / 0.629 | 0.889 / 0.550 | 0.902 / 0.577 | 0.897 / 0.589 | 0.913 / 0.628 |
-| tiêu đề: joint acc / tỉ lệ đúng hoàn toàn | 0.766 / 0.018 | 0.911 / 0.706 | 0.759 / 0.000 | 0.888 / 0.626 | 0.766 / 0.020 | 0.910 / 0.709 |
-| văn bản web có `?` `!` `:`: F1 của `?` / `!` | 0.846 / 0.526 | 0.854 / 0.505 | 0.832 / 0.492 | 0.822 / 0.465 | 0.846 / 0.523 | 0.852 / 0.507 |
-| dung lượng file (MB) | 7.25 | 7.25 | 2.30 | 2.30 | 28.27 | 28.27 |
-| tham số | 7,070,763 | 7,070,763 | 2,191,867 | 2,191,867 | 7,070,763 | 7,070,763 |
-| âm tiết mỗi giây | 36,108 | 36,019 | 80,863 | 78,283 | 12,492 | 12,540 |
+| 6 bài văn, theo đoạn (28): word acc / F1 dấu câu | 0.941 / 0.711 | 0.935 / 0.691 | 0.925 / 0.628 | 0.926 / 0.644 | 0.939 / 0.704 | 0.938 / 0.698 |
+| Wikipedia, bài không dùng để train, theo đoạn (300): word acc / F1 dấu câu | 0.936 / 0.737 | 0.936 / 0.744 | 0.923 / 0.685 | 0.922 / 0.693 | 0.937 / 0.740 | 0.937 / 0.741 |
+| web, tập test FineWeb-2, theo đoạn (300): word acc / F1 dấu câu | 0.937 / 0.707 | 0.935 / 0.705 | 0.925 / 0.645 | 0.923 / 0.647 | 0.937 / 0.704 | 0.937 / 0.713 |
+| gõ không dấu: word acc / F1 dấu câu | 0.923 / 0.655 | 0.921 / 0.654 | 0.905 / 0.569 | 0.904 / 0.570 | 0.923 / 0.653 | 0.922 / 0.659 |
+| ngắt dòng tuỳ ý, gọi mặc định: word acc / F1 dấu câu | 0.933 / 0.703 | 0.921 / 0.666 | 0.916 / 0.628 | 0.899 / 0.584 | 0.933 / 0.700 | 0.920 / 0.661 |
+| 26 bộ ngoài miền, trung bình: word acc / F1 dấu câu | 0.913 / 0.629 | 0.914 / 0.645 | 0.902 / 0.577 | 0.902 / 0.600 | 0.913 / 0.628 | 0.915 / 0.646 |
+| câu khó: trung bình 18 loại: word acc / F1 dấu câu | 0.908 / 0.589 | 0.919 / 0.647 | 0.900 / 0.550 | 0.909 / 0.598 | 0.908 / 0.588 | 0.920 / 0.640 |
+| câu khó: thơ: word acc / F1 dấu câu | 0.801 / 0.200 | 0.885 / 0.520 | 0.792 / 0.214 | 0.874 / 0.475 | 0.802 / 0.202 | 0.884 / 0.511 |
+| câu khó: lời kiểu bài hát: word acc / F1 dấu câu | 0.773 / 0.194 | 0.857 / 0.530 | 0.766 / 0.187 | 0.832 / 0.448 | 0.772 / 0.188 | 0.849 / 0.474 |
+| câu khó: đối thoại, mỗi lượt một dòng: word acc / F1 dấu câu | 0.889 / 0.609 | 0.923 / 0.738 | 0.885 / 0.596 | 0.911 / 0.719 | 0.889 / 0.611 | 0.929 / 0.757 |
+| câu khó: câu hỏi kèm câu trả lời ngắn: word acc / F1 dấu câu | 0.857 / 0.427 | 0.846 / 0.473 | 0.853 / 0.420 | 0.843 / 0.482 | 0.857 / 0.417 | 0.860 / 0.487 |
+| câu khó: danh sách, giữ dấu đầu dòng: word acc / F1 dấu câu | 0.978 / 0.480 | 0.977 / 0.524 | 0.975 / 0.362 | 0.970 / 0.418 | 0.978 / 0.475 | 0.975 / 0.440 |
+| câu khó: tiêu đề kèm đoạn văn: word acc / F1 dấu câu | 0.950 / 0.746 | 0.951 / 0.753 | 0.938 / 0.680 | 0.938 / 0.690 | 0.950 / 0.743 | 0.953 / 0.760 |
+| câu khó: câu ngắn thường ngày: word acc / F1 dấu câu | 0.904 / 0.594 | 0.927 / 0.713 | 0.904 / 0.616 | 0.911 / 0.665 | 0.905 / 0.596 | 0.927 / 0.697 |
+| tiêu đề: joint acc / tỉ lệ đúng hoàn toàn | 0.911 / 0.706 | 0.890 / 0.608 | 0.888 / 0.626 | 0.866 / 0.517 | 0.910 / 0.709 | 0.894 / 0.631 |
+| văn bản web có `?` `!` `:`: F1 của `?` / `!` | 0.854 / 0.505 | 0.851 / 0.464 | 0.822 / 0.465 | 0.814 / 0.400 | 0.852 / 0.507 | 0.851 / 0.459 |
+| dung lượng file (MB) | 7.25 | 10.43 | 2.30 | 3.36 | 28.27 | 19.20 |
+| tham số | 7,070,763 | 10,244,643 | 2,191,867 | 3,248,899 | 7,070,763 | 18,928,675 |
+| âm tiết mỗi giây | 33,912 | 47,511 | 79,662 | 149,750 | 11,905 | 17,451 |
 
-Trong 504 số được so sánh, 97 số của v1.2.0 kém hơn v1.1.0. 5 số giảm nhiều nhất:
+Trong 624 số được so sánh, 257 số của v1.3.0 kém hơn v1.2.0. 5 số giảm nhiều nhất:
 
-- max, khởi động nguội (s): 0.08, nay 0.11
-- lite, verse: thơ, F1 dấu câu: 0.357, nay 0.236
-- max, verse: thơ, F1 dấu câu: 0.381, nay 0.261
-- base, verse: thơ, F1 dấu câu: 0.379, nay 0.261
-- lite, câu khó, bộ 1 (31), F1 dấu phẩy: 0.690, nay 0.581
+- lite, dung lượng file (MB): 2.30, nay 3.36
+- base, dung lượng file (MB): 7.25, nay 10.43
+- base, headings: tiêu đề (không có dấu cuối), F1 dấu câu: 0.369, nay 0.268
+- max, headings: tiêu đề (không có dấu cuối), F1 dấu câu: 0.351, nay 0.265
+- base, câu khó, bộ 4 (32), F1 dấu phẩy: 0.846, nay 0.643
 
 Danh sách đủ: `docs/COMPARISON.vi.md`.
 
@@ -98,59 +106,54 @@ Mọi bộ test và model: `docs/COMPARISON.vi.md`.
 
 | Model | Dung lượng | Bài văn | Wikipedia (đoạn) | Web (đoạn) | F1 dấu phẩy (web) | ms / đoạn |
 |---|---:|---:|---:|---:|---:|---:|
-| **CunCAPU base (INT8)** | 7.25 MB | 0.941 / 0.711 | 0.936 / 0.737 | 0.937 / 0.707 | 0.643 | 2.8 |
-| **CunCAPU lite (INT8)** | 2.30 MB | 0.925 / 0.628 | 0.923 / 0.685 | 0.925 / 0.645 | 0.586 | 1.3 |
-| **CunCAPU max (FP32)** | 28.27 MB | 0.939 / 0.704 | 0.937 / 0.740 | 0.937 / 0.704 | 0.641 | 8.0 |
+| **CunCAPU base (INT8)** | 10.43 MB | 0.935 / 0.691 | 0.936 / 0.744 | 0.935 / 0.705 | 0.651 | 2.1 |
+| **CunCAPU lite (INT8)** | 3.36 MB | 0.926 / 0.644 | 0.922 / 0.693 | 0.923 / 0.647 | 0.596 | 0.7 |
+| **CunCAPU max (INT8)** | 19.20 MB | 0.938 / 0.698 | 0.937 / 0.741 | 0.937 / 0.713 | 0.652 | 5.8 |
 | viBERT-CAPU INT8 | 115.71 MB | 0.927 / 0.663 | 0.880 / 0.611 | 0.917 / 0.592 | 0.617 | 151.7 |
 | viBERT-CAPU FP32 | 459.45 MB | 0.930 / 0.673 | 0.902 / 0.625 | 0.922 / 0.612 | 0.631 | 436.2 |
 
 Mỗi ô: word acc / F1 dấu câu. Input là văn bản tham chiếu viết thường, bỏ dấu câu; cùng máy, cùng bộ chấm, CPU 1 luồng. viBERT-CAPU chạy 2 vòng, mỗi lần không quá 128 từ (giới hạn 512 subword).
 
-Điều kiện đo như nhau: cùng phần cứng, preprocessing và tập frozen độc lập.
-
-## Hiệu năng và kích thước
+## Tốc độ và bộ nhớ
 
 | Model | Khởi động nguội | Câu ngắn (trung vị) | Đoạn văn | RAM đỉnh |
 |---|---:|---:|---:|---:|
-| base | 0.08 s | 0.44 ms | 36,019 âm tiết/s | 89 MB |
-| lite | 0.05 s | 0.24 ms | 78,283 âm tiết/s | 75 MB |
-| max | 0.11 s | 1.36 ms | 12,540 âm tiết/s | 133 MB |
+| base | 0.01 s | 0.23 ms | 47,511 âm tiết/s | 53 MB |
+| lite | 0.01 s | 0.07 ms | 149,750 âm tiết/s | 38 MB |
+| max | 0.03 s | 0.63 ms | 17,451 âm tiết/s | 69 MB |
 
 Toàn bộ lệnh `restore()`, CPU, 1 luồng.
 
-## Training và tái lập
+## Cách làm
 
-Các model được train bằng cách chưng cất (distillation) từ hai encoder đã fine-tune cho tác vụ này; model học từ trung bình của cả hai. Điểm bắt đầu là hai checkpoint CC-BY-SA-4.0 [dragonSwing/vibert-capu](https://huggingface.co/dragonSwing/vibert-capu) và [dragonSwing/xlm-roberta-capu](https://huggingface.co/dragonSwing/xlm-roberta-capu). Bản phát hành không chứa các encoder đó.
+Mạng tích chập (TCN dilated) gồm embedding âm tiết, một CNN ký tự nhỏ và hai đầu ra: dấu đứng sau mỗi âm tiết và kiểu chữ hoa. base: hidden 288, emb 160, 12 khối, dilation 1–32; lite: hidden 128, emb 80, 10 khối, dilation 1–32; max: hidden 512, emb 160, 12 khối, dilation 1–32. Mọi file dùng chung một bộ từ vựng.
+
+Các model được train bằng cách chưng cất (distillation) từ ba encoder đã fine-tune cho tác vụ này; model học từ trung bình đầu ra của chúng. Điểm bắt đầu là [dragonSwing/vibert-capu](https://huggingface.co/dragonSwing/vibert-capu) và [dragonSwing/xlm-roberta-capu](https://huggingface.co/dragonSwing/xlm-roberta-capu) (đều CC-BY-SA-4.0) và [jhu-clsp/mmBERT-base](https://huggingface.co/jhu-clsp/mmBERT-base) (MIT). Chỉ encoder thứ ba được dạy với dấu xuống dòng: trên thơ, đối thoại, danh sách, tiêu đề và văn bản bị ngắt dòng. Bản phát hành không chứa các encoder đó.
 
 Văn bản train: Wikipedia tiếng Việt (CC BY-SA), văn bản web tiếng Việt FineWeb-2 (ODC-By) và một phần nhỏ văn bản chat và câu hỏi tổng hợp, sinh bằng các mô hình ngôn ngữ giấy phép Apache-2.0. Bản phát hành không chứa các văn bản này.
 
-Các bộ test được giữ cố định.
-Hàng train nào có tám từ liền nhau trùng với bộ test đều bị loại. **Đính chính:** tài liệu của v1.1.0 cũng ghi như vậy nhưng không đúng với mọi bộ: một phần hàng của các bộ test cũ có tám từ liền nhau trùng với văn bản train của v1.1.0 (78% của `long`, 46% của `silver`, 11 trong 35 đoạn bài văn, 19% của `wiki2`, nhiều nhất 8% ở mỗi bộ khác). Các hàng đó nay bị bỏ khỏi bộ test cho mọi phiên bản, nên số của v1.1.0 ở đây lệch một chút so với số đã công bố cùng v1.1.0.
+Hàng train nào có tám từ liền nhau trùng với bộ test đều bị loại.
 
-## Cấu trúc dự án
+## Hạn chế đã biết
 
-```
-models/            artifact ONNX + vocab + manifest
-src/               SDK Python tuỳ chọn
-tests/             test contract và smoke test
-docs/              hợp đồng ONNX, ghi chú model card
-```
-
-## Giới hạn hiện tại
-
-- Dấu phẩy là dấu khó nhất trên văn bản dài: F1 của base từ 0.64 đến 0.70. Người viết cũng đặt dấu phẩy khác nhau.
-- `:` `?` `!` khó hơn dấu chấm. F1 của base trên văn bản web có các dấu này: `:` 0.63, `?` 0.85, `!` 0.50.
+- Dấu phẩy là dấu khó nhất trên văn bản dài: F1 của base từ 0.65 đến 0.70. Người viết cũng đặt dấu phẩy khác nhau.
+- `:` `?` `!` khó hơn dấu chấm. F1 của base trên văn bản web có các dấu này: `:` 0.64, `?` 0.85, `!` 0.46.
 - Không có nhãn riêng cho `;` và `…`: model đặt `,` ở chỗ của `;`, còn `;` và `…` có sẵn thì giữ nguyên.
 - Văn bản gõ không dấu mất nhiều tín hiệu: F1 dấu câu 0.65, trong khi có dấu là 0.72.
-- Mặc định, code tự nhận ra dòng bị ngắt giữa câu (phụ đề, ASR, văn bản bị wrap) và nối ngữ cảnh. Khi biết chắc, hãy truyền `join_lines=True` hoặc `False`: tự nhận có thể sai với danh sách và thơ không có dấu câu.
+- Model đọc cả dấu xuống dòng và tự quyết định câu có hết ở đó không. Thơ và lời bài hát vẫn khó nhất: F1 dấu câu 0.52 và 0.53. Khi biết chắc dòng bị ngắt giữa câu, hãy truyền `join_lines=True`.
 - Một dòng đơn, ngắn, không có dấu cuối có thể là tiêu đề, nên khoảng 5% câu ngắn trọn vẹn không được thêm dấu chấm. Nếu input luôn là câu trọn vẹn, hãy truyền `ensure_final_period=True`.
 - Điểm tin cậy chưa được hiệu chỉnh. Phần CDATA và HTML không được bảo vệ.
 
-## Hướng phát triển
+## Thư mục
 
-- Hiệu chỉnh confidence theo từng lớp tốt hơn.
-- Thêm dữ liệu distillation cấp đoạn văn và benchmark văn bản dài.
-- Nén thêm nhưng không hy sinh chất lượng đã đo được.
+```
+models/     model, vocab.json, manifest.json
+rust/       thư viện, chương trình, header C; rust/core chạy mạng nơ-ron
+src/        gói Python, một lớp mỏng trên rust/
+examples/   Python, web và Node.js, C#, Java
+docs/       tích hợp, hợp đồng ONNX, benchmark, so sánh, model card
+tests/      văn bản kèm kết quả đúng, test của gói Python
+```
 
 ## Giấy phép
 
@@ -196,7 +199,4 @@ Hãy trích dẫn CunCAPU và hai model mà các teacher bắt đầu từ đó.
 Dataset benchmark (không redistribute ở đây; hãy ghi công khi bạn dùng):
 UD Vietnamese-VTB và UD Vietnamese-TueCL (CC BY-SA 4.0, <https://github.com/UniversalDependencies>), VietPunc (<https://github.com/heraclex12/vietpunc>), JointCapPunc (<https://github.com/anhtunguyen98/JointCapPunc>, Interspeech 2022), Wikipedia tiếng Việt (CC BY-SA 4.0) và FineWeb-2 (ODC-By, <https://huggingface.co/datasets/HuggingFaceFW/fineweb-2>).
 
-## Liên kết
-
-- GitHub: https://github.com/cun-research/CunCAPU
-- Hugging Face: https://huggingface.co/cun-research/CunCAPU
+GitHub: https://github.com/cun-research/CunCAPU · Hugging Face: https://huggingface.co/cun-research/CunCAPU

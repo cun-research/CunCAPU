@@ -6,8 +6,8 @@ The model weights are licensed under the Creative Commons
 Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/
 
-The teachers have this license, so the weights must have it too, without
-extra conditions. The **code** in `src/` and `examples/` is under the Apache
+Two of the teachers have this license, so the weights must have it too, without
+extra conditions. The **code** in `rust/`, `src/` and `examples/` is under the Apache
 License 2.0 with Attribution Condition (see LICENSE).
 
 ## What you must do when you share the weights
@@ -26,11 +26,14 @@ repository, LICENSE makes this declaration a condition.
 
 ## Attribution to others (CC BY-SA 4.0, section 3)
 
-- Starting points of the two teacher encoders, both CC BY-SA 4.0:
+- Starting points of the first two teacher encoders, both CC BY-SA 4.0:
   **dragonSwing/vibert-capu**, https://huggingface.co/dragonSwing/vibert-capu,
   and **dragonSwing/xlm-roberta-capu**,
   https://huggingface.co/dragonSwing/xlm-roberta-capu. The second one is based
   on XLM-RoBERTa base by Meta AI (MIT).
+- Starting point of the third teacher encoder: **jhu-clsp/mmBERT-base**,
+  https://huggingface.co/jhu-clsp/mmBERT-base, by Marc Marone, Orion Weller and
+  others, Johns Hopkins University (MIT).
 - ONNX ports consulted during development:
   welcomyou/vibert-capu-onnx and nhannt201/vibert-capu-onnx (Hugging Face).
 - Training text: Vietnamese Wikipedia contributors (CC BY-SA 4.0) and
@@ -43,7 +46,7 @@ repository, LICENSE makes this declaration a condition.
 
 The weights are an independently implemented student model (syllable
 embedding, character CNN, dilated TCN, a few million parameters) trained by
-distillation: the two checkpoints above were fine-tuned further for this
-task, and the student learned from the average of their outputs and from the
+distillation: the three checkpoints above were fine-tuned for this task, and
+the student learned from the mean of their outputs and from the
 punctuation and capital letters of the training text. No teacher weights are
 included in this repository.

@@ -1,25 +1,11 @@
-# CunCAPU inference contract (language-neutral)
+# CunCAPU: what goes into the ONNX file and what to do with the result
 
-Any runtime implementing this document reproduces the reference
-(`src/cuncapu/features.py` + `infer.py`) from `cun-capu.onnx` + `vocab.json`.
-Complete ports: `examples/node/cuncapu.mjs`, `examples/java/CunCapu.java`,
-`examples/csharp/CunCapu.cs`, `examples/rust/src/cuncapu.rs`.
+You need this only to run the ONNX files in a runtime of your own. The library in `rust/` does all of it, on every
+platform of [INTEGRATION.md](INTEGRATION.md), and is the reference: a program that follows this page gives the same text.
+The code: `rust/src/lib.rs`.
 
-## Deployment format decision
-
-- **A. Standard ONNX + small adapter (chosen).** Graph consumes ids/masks;
-  text processing is 300 to 400 lines per language, specified exactly below.
-- **B. Self-contained graph.** Not practical: no standard ONNX op for
-  blake2b OOV hashing or arbitrary dictionary lookup.
-- **C. ORT Extensions/custom ops.** Its tokenizers target BPE/WordPiece,
-  not this syllable+hash scheme, and would lock consumers to one runtime
-  build. Rejected.
-- **D. Native runtime + ONNX.** Unneeded complexity here.
-
-No custom operators. Pre/post-processing are **not** in the graph.
-Consumer footprint: ONNX Runtime + cun-capu.onnx (static INT8) or
-cun-capu-max.onnx (FP32) + vocab.json. Safetensors are not distributed (ONNX is canonical for
-consumers; see NOTICE.md).
+The files are standard ONNX (opset 17) without custom operators. Text handling is not in the graph, because ONNX has
+neither a dictionary for syllables nor the hash for unknown ones.
 
 ## Inputs
 
@@ -41,7 +27,7 @@ entirely; tokens without a letter or digit dropped). Internal punctuation
 (hyphens, decimal points) is kept. 4. Lowercase for ids/chars; feats use the
 raw surface. Numbers, dates, times, versions and paths ARE model
 syllables (context for punctuation), but their text is never re-cased. A text
-of several lines is first split into units; see "Lines and paragraphs" below.
+of several lines also has line breaks as syllables; see "Lines and paragraphs" below.
 
 Character classes are those of Python. Whitespace is U+0009 to U+000D, U+001C
 to U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F,
@@ -57,10 +43,10 @@ Opening brackets and quotes are leading, closing ones and sentence marks and `%`
 are trailing. `"` (U+0022) is in both sets; `'` (U+0027) and the backtick
 (U+0060) are only leading.
 
-- Leading (`_LEAD_STRIP`):
+- Leading (`LEAD`):
   U+0022 U+0027 U+0028 U+005B U+0060 U+007B U+00AB U+2018 U+201A U+201C
   U+201E U+2039 U+300A U+300C U+300E U+3010 U+301D
-- Trailing (`_TRAIL_STRIP`):
+- Trailing (`TRAIL`):
   U+0021 U+0022 U+0025 U+0029 U+002C U+002E U+003A U+003B U+003F U+005D
   U+007D U+00BB U+2019 U+201D U+203A U+300B U+300D U+300F U+3011 U+301E
 
@@ -77,9 +63,8 @@ spaces.
 
 **Mandatory post-rule (part of the contract):** the case head predicts
 *intrinsic* case only (proper names, acronyms); a sentence-initial common
-word is predicted `lower`. Uppercase the first letter of every unit (a line or a
-block of joined lines, see below) and of the syllable after every `. ? !` (predicted or already present). Do NOT uppercase
-after `,` or `:`. This is what keeps "..., tôi" lowercase after a comma.
+word is predicted `lower`. Uppercase the first letter of the text and of the syllable after every `. ? !` (predicted or
+already present), also when a line break stands between them. Do NOT uppercase after `,` or `:`. This is what keeps "..., tôi" lowercase after a comma.
 Two kinds of token are exempt (new in v1.1.0): a token whose first letter
 comes directly after a digit (`50kg`, `8h30`, `1,5kg`; but `1.mở` becomes
 `1.Mở`), and a token kept for its inner capitals (`iPhone`, see below). A
@@ -88,93 +73,67 @@ letter whose uppercase form does not lowercase back to it (`ß`, `µ`) also stay
 
 ## Long inputs
 
-One ONNX call (batch=1) covers up to 512 syllables. Longer sequences use
-windows of 512 syllables advancing by 256; from each window keep only the
+One ONNX call (batch=1) covers up to 2,048 syllables. Longer sequences use
+windows of 2,048 syllables advancing by 1,792; from each window keep only the
 labels at local positions [128, 384) (first window from 0, last window to its
 end). Every kept label then has ≥128 syllables of context on both sides
-(≥ the TCN receptive field), so the result equals a single full-length pass.
-Reference: `features.window_plan` / `predict_windows`.
+(≥ the receptive field), so the result equals a single full-length pass.
+Reference: `predict_windows`.
 
-## Lines and paragraphs (new in v1.2.0)
+## Lines and paragraphs (new in v1.3.0)
 
-Up to v1.1.0 every line was restored on its own. Now a line break can be a soft
-wrap (subtitles, speech recognition, wrapped e-mail). A **unit** is one line, or
-one block of lines that belong together. Each unit is one model context. Line
-breaks stay exactly where they were.
+The model reads the line breaks of a text and decides for each one if a sentence ends there. So a sentence can run over a
+soft wrap (subtitles, speech recognition, wrapped e-mail), and a heading, a list item or a line of a poem can stay
+without a mark. Versions 1.1 and 1.2 guessed this with rules around the model. Line breaks stay exactly where they were.
 
-1. Split the text at these separators, first match from the left, and copy the
-   separators unchanged. `^` is the start of a line.
+1. These parts are copied and not read. First match from the left, `^` is the start of a line.
    - A fenced code block: ``^[ \t]*```[^`\n]*\n(?s:.*?\n)?[ \t]*```[^\n]*``
    - A subtitle time line, with the number line above it:
      `^(?:[0-9]+[ \t\r]*\n)?[ \t]*[0-9:.,]+ --> [^\n]*`
    - A blank line: `\n[ \t\r]*\n`
-2. Decide for each block between them whether it is **joined** (one unit) or
-   not (each line is a unit). `join_lines=True` joins every block,
-   `join_lines=False` joins none. The default (`None`) detects it with the test
-   below, except in `stream` mode, where it means `False`.
-3. If the text has more than one unit that is not blank, add
-   `LINE_END_NONE_BIAS` = 1.75 to the `NONE` logit of the last syllable of every
-   unit, before the argmax and before the margin of already punctuated input.
-   Headings and list items then keep their bare end. If the text also has a mark
-   somewhere outside the separators (`\w[.,;:?!]` before whitespace or the end),
-   add 2.5 more (`PUNCTUATED_MIN_MARGIN`) for a unit whose first character after
-   whitespace is upper case: in finished text such a line is a heading.
-   A text with one unit gets no bias.
+2. Split the rest at `\n`. A line without a syllable is copied too.
+3. The input of the model is one sequence: the syllables of the first line, a **break**, the syllables of the second line,
+   and so on. A break is a syllable of the vocabulary, with the text `\n`, `\n\n` or `\n-`, and gets its ids and
+   features like every other one. Look at the text between the two lines and at the second line:
+   - `\n` when a subtitle time line (`-->`) stands between them;
+   - `\n-` when the second line starts with a bullet, a dash or a number:
+     `^\s*(?:[-–—•*+·▪►✓]\s*|\(?(?:\d{1,2}|[a-zđ])[.)]\s+)\S`;
+   - `\n\n` when more than one `\n` stands between them;
+   - `\n` otherwise.
+4. Run the model over the whole sequence, in windows when it is long, and drop the labels of the breaks. Then rebuild the
+   text line by line. The first syllable of a line gets a capital by the post-rule only when the line before it ended with
+   `. ? !`; otherwise the case label of the model decides.
 
-**Test for a soft-wrapped block.** Remove line breaks at both ends of the block
-and split it at `\n`. It is not joined when one of these is true:
+`ensure_final_period` gives a line its `.` only when the next line does not start with a syllable of case `lower`.
 
-- It has fewer than 2 lines.
-- It is verse: at least 4 lines, and either all have the same number of
-  whitespace tokens, 4 to 8, or the numbers alternate 6, 8, 6, 8 or 8, 6, 8, 6.
-- List items: the lines after the first one that match this pattern (ignore case)
-  are at least a tenth of all lines of the block.
-  `^\s*(?:[-–—•*+·▪►✓>|#]|\(?(?:\d{1,3}|[a-zđ]|[ivx]{1,4})[.)/]\s|(?:bước|bài|chương|điều|phần|câu)\s+\d+\b)`
-- No open line end. A line end is open when another line follows and the line,
-  without whitespace at its end, does not end with one of `. ? ! : ; … ” "`.
-- The block is cased (it has an upper-case character, and not every line is
-  completely upper case) and fewer than half of the lines after an open end
-  start with a lower-case character or a digit.
-
-If none is true, ask the model. Take the syllables of the lines in order, at most
-the first 200, and run them as one input. For each line end inside them (the last
-syllable of a line with syllables, when another syllable follows in the input)
-take P(`NONE`) = softmax of the 6 punctuation logits at `NONE`. The block is joined
-when the sum of (P(`NONE`) - centre) over these line ends is at least the
-minimum. There must be at least one such line end.
-
-| Block | centre | minimum |
-|---|---|---|
-| not cased | 0.70 | 0.27 |
-| cased | 0.50 | -0.20 |
-
-A joined block with at most 200 syllables needs the same model input again, so
-the logits can be used twice.
+**Every line alone.** With `join_lines=False`, and in `stream` mode, every line is a sequence of its own, without breaks. With
+`join_lines=True` every part between blank lines is one, and its line breaks count as spaces. When the text has more than one
+such sequence, add `LINE_END_NONE_BIAS` to the `NONE` logit of the last syllable of each, before the argmax and before
+the margin of already punctuated input: headings and list items then keep their bare end. If the text also has a mark
+somewhere (`\w[.,;:?!]` before whitespace or the end), add `PUNCTUATED_MIN_MARGIN` more for a sequence whose first character
+after whitespace is upper case.
 
 **Hesitation sounds.** `ờ ờm ừm uhm uhmm ừmm ờờ` (compared in lower case) are
-fillers, except as the first syllable of a unit or after `ậm ỡm ầm ù à`. When a
-unit has 3 or more, the model reads the unit without them. The labels go back to
+fillers, except as the first syllable of a sequence or after `ậm ỡm ầm ù à`. When a
+sequence has 3 or more, the model reads it without them. The labels go back to
 the remaining syllables and a filler gets `NONE` and `lower`. Then:
 
 - A single filler between two remaining syllables gets `,` when the syllable
   before it got `.`, `?` or `!`.
-- If the unit ends with fillers and the last remaining syllable got a mark, the
+- If the sequence ends with fillers and the last remaining syllable got a mark, the
   mark moves to the last filler and the syllable gets `,`.
 
 ### Constants that belong to the model version
 
 These numbers were fitted for the weights of this release and may change with new
-weights. Each runtime has them in one place as named constants.
+weights.
 
 | Constant | Value |
 |---|---|
-| `LINE_END_NONE_BIAS` | 1.75 |
+| `LINE_END_NONE_BIAS` | 2.25 |
 | `PUNCTUATED_MIN_MARGIN` | 2.5 |
 | `CASED_MIN_MARGIN` | 3.0 |
-| `_WRAP_LOWER` (centre, minimum) | 0.70, 0.27 |
-| `_WRAP_CASED` (centre, minimum) | 0.50, -0.20 |
-| `_WRAP_SYLLABLES` | 200 |
-| `_MIN_FILLERS` | 3 |
+| `MIN_FILLERS` | 3 |
 
 ## Golden vectors
 
@@ -182,16 +141,9 @@ weights. Each runtime has them in one place as named constants.
 generated from the shipped artifact at release time. Note `restored` in
 golden vectors uses model labels + the reference sentence-cap post-rule.
 
-`examples/fixture.json`, list `restore`: {text, options, restored} for texts of
-one and several lines in all modes. An option that is absent has its default.
-`python examples/make_fixture.py texts.json big.json` writes the same list for
-your own texts, and every parity program in `examples/` accepts such a file.
+## Rebuilding the text, and the modes
 
-## Span-preserving reconstruction and modes (wrapper contract)
-
-The ONNX graph consumes syllable ids only; text reconstruction is defined
-by the reference wrapper (`src/cuncapu/infer.py`) as edits on the original
-text spans so existing content is never destroyed:
+The labels are edits on the original text, so nothing else in it changes:
 
 - Protected spans (code fences/inline code, URLs, emails, literal straight
   quotes) are copied verbatim and not sent to the model;
@@ -238,7 +190,9 @@ text spans so existing content is never destroyed:
   inserts a mark on the last syllable and does not capitalize the first one
   unless `capitalize_first=True`). `ensure_final_period` is ignored in
   stream mode.
-- Lines: "line" in this list means one unit of "Lines and paragraphs" above.
+- Lines in one group: what this list says about "a line" (ALL-CAPS, inner capitals, marks, present case) counts over all
+  lines that have no blank line between them, when they have at least one mark per 30 syllables and one capital
+  together. Otherwise, and when every line is read alone, it counts for each line (new in v1.3.0).
 - Already-punctuated input: if a line already contains any of `. , ; : ? !`
   after a word (attached or, since v1.1.0, detached), a new mark is inserted
   only where its logit exceeds the `NONE` logit by at least 2.5
@@ -250,11 +204,8 @@ text spans so existing content is never destroyed:
   (`CASED_MIN_MARGIN`). The present label is the first case label that
   reproduces the token from its lowercase form; a token with no such label has
   no margin. Sentence caps still apply afterwards.
-- Long inputs: 512-syllable windows with 128 syllables of context per side
-  (see "Long inputs"); one window per session call. The INT8 artifact is
-  statically quantized (fixed activation scales), so batching is also safe.
+- Long inputs: 2,048-syllable windows with 128 syllables of context per side
+  (see "Long inputs"). The INT8 files are statically quantized (fixed activation scales), so batching is safe.
 - Integrity check: every edited core must equal its input core when both are
   lowercased, and the protected spans must appear in the output unchanged and
-  in order; otherwise the wrapper returns the
-  input unchanged (with first-letter capitalization in restore mode)
-  instead of corrupted text.
+  in order; otherwise the line stays as it was (with a capital at the start of a sentence).

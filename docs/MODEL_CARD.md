@@ -18,8 +18,8 @@
   Hidden size, blocks and dilations of each file: `network` in
   `manifest.json`. The case head predicts *intrinsic* case (names, acronyms).
   Sentence-initial capitals come from a rule after `. ? !`, so the rule never
-  puts a capital after a comma. One ONNX pass covers ≤512 syllables; longer
-  input uses 512-windows with 128 syllables of context per side.
+  puts a capital after a comma. One ONNX pass covers ≤2,048 syllables; longer
+  input uses windows of 2,048 with 128 syllables of context per side.
 - **Restoration modes**: `restore` (full model edits + sentence caps),
   `preserve` (only fills lowercase syllables / missing punctuation; never
   lowers existing capitals), `stream` (preserve semantics, no mark on the
@@ -29,9 +29,11 @@
   punctuation always wins over insertion. A post-reconstruction integrity
   check falls back to the untouched input rather than returning corrupted
   text.
-- **Training**: distillation from the average of two encoders that were
-  fine-tuned for this task, starting from the CC-BY-SA-4.0 checkpoints
-  dragonSwing/vibert-capu and dragonSwing/xlm-roberta-capu (not bundled). Text: Vietnamese Wikipedia
+- **Training**: distillation from the mean of three encoders that were
+  fine-tuned for this task, starting from dragonSwing/vibert-capu and
+  dragonSwing/xlm-roberta-capu (CC BY-SA 4.0) and jhu-clsp/mmBERT-base (MIT);
+  they are not bundled. Only the third one was taught with line breaks, on
+  poems, dialogues, lists, headings and wrapped text. Text: Vietnamese Wikipedia
   (CC BY-SA, test articles held out by article id), FineWeb-2 Vietnamese web
   text (ODC-By) and a small share of synthetic chat and question text
   generated with Apache-2.0 language models. See NOTICE.md and
@@ -48,5 +50,4 @@
   model itself (stream mode only suppresses *forced* periods), and about 5%
   of short complete sentences get none because they look like a heading
   (`ensure_final_period=True` always writes it); rare proper
-  names may stay lowercase. No Transformers/PyTorch needed at inference — ONNX
-  Runtime only.
+  names may stay lowercase.

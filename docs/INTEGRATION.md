@@ -1,183 +1,105 @@
-# CunCAPU integration guide (Python, Node.js, C/C++, Rust, C#, Web/WASM)
+# Use CunCAPU
 
-The product is the ONNX model + `vocab.json`. Every runtime below implements
-the same contract in [`ONNX_CONTRACT.md`](ONNX_CONTRACT.md) (featurization,
-sliding windows, reconstruction). If your client reproduces the contract,
-results match the Python reference exactly; if it only runs the graph, you
-get label-level output (`punct_logits`/`case_logits`) and do reconstruction
-yourself.
+One library in Rust (`rust/`) does all of the work: it splits the text, runs the model and puts the marks and capitals in.
+It needs no ONNX Runtime and no network. Everything below is the same code and gives the same text.
 
-## Artifact matrix (standardized naming — same in GitHub, Hugging Face, pip)
+| You have | Take | From |
+|---|---|---|
+| Python 3.10+, Linux x86-64 or Windows x64 | the wheel, models included | [release](https://github.com/cun-research/CunCAPU/releases) |
+| Windows x64, no Python | `cuncapu-<version>-windows-x64.zip`: `cuncapu.exe`, `cuncapu.dll`, `cuncapu.h`, models | release |
+| Android ARM64 | `cuncapu-<version>-android-arm64.zip`: `libcuncapu.so`, the program `cuncapu`, `cuncapu.h`, models | release |
+| Browser, Node.js, Electron | `cuncapu.wasm` and `examples/web/cuncapu.mjs` | release, this repository |
+| Rust | the crate in `rust/` | this repository |
+| Another platform | `cargo build --release` in `rust/`, or run the ONNX file yourself | this repository |
 
-One `vocab.json` is **shared by all files** in a release. Never pair an
-.ONNX file with a `vocab.json` from another release: ids will be wrong
-(ORT may even fail with a Gather out-of-bounds error).
+Only the models: [Hugging Face](https://huggingface.co/cun-research/CunCAPU), `hf download cun-research/CunCAPU --local-dir models`.
 
-| File | Profile | Precision | Use |
-|---|---|---|---|
-| `cun-capu.onnx` | balanced (hidden 320, 7 TCN blocks) | INT8 static (QDQ) | **default / recommended** |
-| `cun-capu-max.onnx` | balanced | FP32 | max fidelity reference, debugging |
-| `cun-capu-lite.onnx` | compact (hidden 160, 6 TCN blocks) | INT8 static (QDQ) | edge/mobile, fastest |
+## Models
 
-Sizes, params and sha256 for every file: `models/manifest.json`
-(`artifacts[]`). The pip wheel bundles only the two INT8 files; FP32 files
-ship in the GitHub release zip and on Hugging Face.
+`cun-capu.onnx` (default), `cun-capu-lite.onnx` (small and fast) and `cun-capu-max.onnx` (best and slowest) share one
+`vocab.json`. Keep it in the folder of the model and never use that of another release. Sizes and SHA-256: `manifest.json`.
+A model that is asked for and not found is an error, another one never takes its place.
 
-Download from Hugging Face (one folder with all files + vocab):
-
-```python
-from huggingface_hub import snapshot_download
-model_dir = snapshot_download("cun-research/CunCAPU")  # contains vocab.json + *.onnx
-```
-
-## Python (verified reference)
+## Python
 
 ```bash
-pip install .            # from the GitHub repo, or pip install cuncapu
-python -m cuncapu --help # CLI: stdin/files -> restored text, same number of lines
+pip install cuncapu-<version>-cp310-abi3-<platform>.whl     # or `pip install .` here, which needs Rust
 ```
 
 ```python
-from cuncapu import Restorer, restore
+from cuncapu import Restorer
 
-r = Restorer(model_dir="models")                 # or model_path=".../cun-capu.onnx"
-print(r.restore("hà nội là thủ đô của việt nam"))  # Hà Nội là thủ đô của Việt Nam.
-print(r.restore("bạn có khỏe không hôm nay", mode="preserve"))
-print(r.tag("xin chào bạn"))                     # [TaggedSyllable(...), ...]
-r.close()
+r = Restorer()                                      # or model_path="models/cun-capu-lite.onnx"; also $CUNCAPU_MODEL_DIR
+r.restore("hà nội là thủ đô của việt nam")          # 'Hà Nội là thủ đô của Việt Nam.'
+r.restore(text, mode="preserve")                    # only adds; "stream": for pieces of a longer text
+r.restore(text, ensure_final_period=True)
+r.restore_batch(texts)                              # on all of the processor, or Restorer(threads=4)
+r.tag("xin chào bạn")                               # the labels of the model
 ```
 
-- Resolution order: explicit `model_path`/`model_dir` > `$CUNCAPU_MODEL_DIR`
-  > `$CUNCAPU_MODEL_PATH` > bundled package models > `./models`. An explicit
-  path that does not resolve is an error (never a silent fallback).
-- `threads=0` lets ORT pick; set `threads=1` for deterministic latency.
-- Modes: `restore` (full edits + sentence caps), `preserve` (never lowers
-  existing capitals; only fills lowercase/missing marks), `stream`
-  (preserve semantics, never forces a final period — buffer whole sentences
-  yourself).
-- Pass a text of several lines as a whole. Soft line breaks are detected;
-  `join_lines=True` or `False` decides it yourself (see the contract,
-  "Lines and paragraphs").
+Threads may share one `Restorer`. Give it a text of several lines in one piece: the model reads the line breaks and decides
+if a sentence ends there. `join_lines=True` reads them as spaces, `join_lines=False` reads every line alone.
 
-## Node.js (verified — onnxruntime-node)
+## Command line
 
-Full working example: [`examples/node/example.mjs`](../examples/node/example.mjs)
-with the port in [`cuncapu.mjs`](../examples/node/cuncapu.mjs) (includes vendored
-BLAKE2b for OOV hashing; no other deps).
+`cuncapu` comes with the wheel and with the Windows and Android packages. The program looks for the folder `models` beside itself.
 
 ```bash
-cd examples/node && npm install && node example.mjs
-CUNCAPU_MODEL=cun-capu-lite.onnx node example.mjs   # switch profile
+echo "hà nội là thủ đô của việt nam" | cuncapu
+cuncapu --model-path models/cun-capu-lite.onnx in.txt > out.txt     # `cuncapu --help` lists the options
 ```
 
-Skeleton (see the example for mandatory featurization details):
+Files are UTF-8. In an old Windows console run `chcp 65001` first. On Android the program runs in Termux or `adb shell`,
+from a folder that allows programs (`$HOME` in Termux, `/data/local/tmp` with adb).
+
+## C, C++ and every language that can call C
+
+`cuncapu.h` has five functions; link `cuncapu.dll` or `libcuncapu.so`.
+
+```c
+cuncapu *m = cuncapu_load("models");           /* NULL: no such model */
+char *text = cuncapu_restore(m, "hà nội là thủ đô của việt nam", NULL);
+puts(text);
+cuncapu_free_text(text);
+cuncapu_free(m);
+```
+
+One `cuncapu` belongs to one thread at a time; load one per thread. `cuncapu_from_bytes` takes the contents of the files, for
+apps that keep them inside of their package.
+
+- **C#**: `examples/csharp/Restorer.cs`, with `cuncapu.dll` beside your program.
+- **Java, Kotlin, Android**: `examples/java/Restorer.java` with [JNA](https://github.com/java-native-access/jna). In an
+  Android app put `libcuncapu.so` in `src/main/jniLibs/arm64-v8a/`, use `net.java.dev.jna:jna:<version>@aar`, and copy the
+  models from the assets to `getFilesDir()`.
+
+## Browser, Node.js, Electron
 
 ```js
-import ort from "onnxruntime-node";
-
-const session = await ort.InferenceSession.create("models/cun-capu.onnx");
-const out = await session.run({
-  syll_ids:  new ort.Tensor("int64", syllIds, [1, T]),
-  char_ids:  new ort.Tensor("int64", charIds, [1, T, 16]),
-  char_mask: new ort.Tensor("float32", charMask, [1, T, 16]),
-  feats:     new ort.Tensor("float32", feats, [1, T, 4]),
-  mask:      new ort.Tensor("float32", mask, [1, T, 1]),
-});
-const punct = out.punct_logits.data; // Float32Array [T*6], argmax per syllable
+import { load } from './cuncapu.mjs';
+const restore = await load(wasm, onnx, vocab);     // contents of cuncapu.wasm, cun-capu.onnx, vocab.json
+restore('hà nội là thủ đô của việt nam');
 ```
 
-Electron: run the session in the main process and `asarUnpack` the `.onnx`
-file; the JS featurization above works unchanged.
-
-## Browser / WebAssembly (onnxruntime-web)
-
-Same contract and the same `cuncapu.mjs` as the Node example: pass the
-`onnxruntime-web` module instead of `onnxruntime-node`. Notes:
-
-- `ort.env.wasm.wasmPaths` must point at the `.wasm` assets; multi-threading
-  (`ort.env.wasm.numThreads > 1`) requires cross-origin isolation
-  (COOP/COEP headers) — otherwise stay at 1 thread.
-- int64 tensors are supported by the WASM backend.
-- Load the model with `InferenceSession.create(urlOrBuffer)`; the FP32
-  balanced file is the safest first choice in-browser (no INT8 kernel
-  coverage surprises), compact INT8 for size-sensitive pages.
-- Status: implementable from the contract today; not part of release QA.
-
-## C / C++ (experimental sketch)
-
-Use the ONNX Runtime C++ API (`Ort::Session`), CPU provider, one chunk per
-`Run` call. Featurization must be ported from `src/cuncapu/features.py`
-(NFC normalization needs your Unicode library of choice, e.g. ICU).
-
-```cpp
-Ort::Env env; Ort::SessionOptions so;
-so.SetIntraOpNumThreads(1);
-Ort::Session sess(env, L"cun-capu.onnx", so);
-// per window (≤512 syllables, see contract "Long inputs"):
-//   inputs: syll_ids int64 [1,T], char_ids int64 [1,T,16],
-//           char_mask float32 [1,T,16], feats float32 [1,T,4], mask float32 [1,T,1]
-//   outputs: punct_logits float32 [1,T,6], case_logits float32 [1,T,5]
-```
+`examples/web/index.html` is a page, `examples/web/example.mjs` a Node program. The model runs in the page itself: no
+server sees the text. For long texts put it in a Web Worker.
 
 ## Rust
 
-Full port: [`examples/rust/src/cuncapu.rs`](../examples/rust/src/cuncapu.rs)
-(crates `ort`, `blake2`, `regex`, `unicode-normalization`, `serde_json`).
-`cargo run --release` in `examples/rust` compares it with the Python reference.
+```toml
+cuncapu = { git = "https://github.com/cun-research/CunCAPU", tag = "v<version>" }
+```
 
-## C# (.NET)
+```rust
+let mut r = cuncapu::Restorer::load("models")?;    // clone() for another thread: it shares the model
+println!("{}", r.restore("hà nội là thủ đô của việt nam", &cuncapu::Options::default())?);
+```
 
-Full port: [`examples/csharp/CunCapu.cs`](../examples/csharp/CunCapu.cs)
-(NuGet `Microsoft.ML.OnnxRuntime`, `SauceControl.Blake2Fast`). `dotnet run -c
-Release` in `examples/csharp` compares it with the Python reference.
+## The ONNX file in your own runtime
 
-## Java
+The files are plain ONNX (opset 17) and run in ONNX Runtime. What goes in and what to do with the result:
+[ONNX_CONTRACT.md](ONNX_CONTRACT.md). `tests/golden.json` has texts with the right output to compare with.
 
-Full port: [`examples/java/CunCapu.java`](../examples/java/CunCapu.java) (Maven
-`onnxruntime`, `bcprov-jdk18on`, `gson`). `examples/java/run.sh` compares it with
-the Python reference.
+## What was tried
 
-## Go
-
-Community bindings (e.g. `onnxruntime-go`) can load the graph, but int64
-tensor ergonomics vary by binding maturity — treat as experimental and
-validate against `tests/golden.json` before shipping.
-
-## Rules that must hold on every platform (parity checklist)
-
-1. NFC-normalize input; split syllables and strip exactly the
-   `_LEAD_STRIP`/`_TRAIL_STRIP` sets in `features.py` (see contract doc).
-2. Vocab ids and char ids from the **lowercased** syllable; the 4 features
-   from the **raw-surface** syllable. OOV: `1 + len(vocab.syll) +
-   blake2b(utf8(lower), digest_size=8) LE mod hash_buckets`.
-3. Long text: one call per ≤512 syllables; longer input uses 512-syllable
-   windows advancing by 256 and keeps labels [128, 384) of each window (first
-   window from 0, last to its end) — identical to a single full pass. The
-   INT8 files are *statically* quantized, so batching is safe (it is not
-   faster on CPU for this model, so the reference runs one window per call).
-4. Reconstruction: apply the case label to the lowercased syllable, attach
-   the punct mark with no preceding space, then the **mandatory sentence-case
-   rule**: uppercase the first letter of the text and of the syllable after
-   every `. ? !`. The model predicts *intrinsic* case (names, acronyms) only,
-   so never uppercase after `,`/`:` yourself. Tokens like `50kg` and `iPhone`
-   keep their case (see contract doc). The reference wrappers also do
-   span-preserving reconstruction (code, URLs, emails protected; numbers,
-   dates, paths sent to the model but copied verbatim). `tests/golden.json`
-   and `examples/fixture.json` pin the reference behavior — validate your port
-   against them.
-5. Text of several lines: soft wraps, line ends, fenced code and subtitle time
-   lines follow "Lines and paragraphs" in the contract. A port that works line
-   by line gives other results.
-
-## Troubleshooting
-
-- `Gather ... indices out of bounds`: vocab/model mismatch (see matrix
-  above) — use the `vocab.json` shipped with your `.onnx` file.
-- Odd capitals or missing periods only on long inputs: you cut the text
-  into windows without context. Follow rule 3.
-- Sentence starts are lowercase: you skipped the sentence-case rule (rule 4).
-- Output differs only on already-capitalized or punctuated input: you are
-  comparing raw-ONNX labels against wrapper `restore()` output — use
-  `tag()`-level comparison, or implement modes from the contract.
-- Wrong results on macOS/tokens typed with decomposed accents: you skipped
-  NFC normalization.
+Linux x86-64: wheel, program, C, C#, Java and Node.js examples. Windows x64: tests, wheel and program on every release.
+Android ARM64: program and library on a phone. The web module: in Node.js on Linux and Android; the example page was not opened in a browser. Everything else should work and was not tried.

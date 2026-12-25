@@ -17,13 +17,16 @@ CITATION.cff.
 
 ## Code: Apache-2.0 with Attribution Condition
 
-The code in `src/` and `examples/` is under the terms in LICENSE.
+The code in `rust/`, `src/` and `examples/` is under the terms in LICENSE.
+The programs, wheels and the `.wasm` file contain Rust crates under the MIT,
+BSD and Unicode licenses, listed in `rust/THIRD_PARTY.md`.
 
 ## Model weights: CC BY-SA 4.0
 
 All `models/*.onnx` weights and `models/vocab.json` are CC BY-SA 4.0. They
-were trained by distillation from two encoders that were fine-tuned from
-dragonSwing/vibert-capu and dragonSwing/xlm-roberta-capu (both CC BY-SA 4.0).
+were trained by distillation from three encoders that were fine-tuned from
+dragonSwing/vibert-capu and dragonSwing/xlm-roberta-capu (both CC BY-SA 4.0)
+and jhu-clsp/mmBERT-base (MIT).
 Training text: Vietnamese Wikipedia contributors (CC BY-SA 4.0), FineWeb-2
 Vietnamese web text by Hugging Face (ODC-By 1.0) and a small share of
 synthetic chat and question text generated with Apache-2.0 language models.

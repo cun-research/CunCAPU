@@ -1,14 +1,14 @@
 {
  "name": "cuncapu",
- "version": "v1.2.0",
+ "version": "v1.3.0",
  "format": "onnx",
  "opset": 17,
  "file": "cun-capu.onnx",
- "bytes": 7252846,
- "sha256": "a300cbdc6aaac3bd2069271b72497344d852cc1968a462f82ec481210f6056b0",
- "vocab_sha256": "e9bc783a336ec9396e20891bd877b1a35d41db51d8434b20f946117e5660de7f",
+ "bytes": 10432204,
+ "sha256": "cae5909f7febba8faf24235cceeabe3426d7cbb1465e063fd57a9595a62833b5",
+ "vocab_sha256": "b86c7377dcc268bad8e8ff4fd8e7324ec38787e1c7f98576cecb034d495fc894",
  "quantization": "int8-static-qdq",
- "params": 7070763,
+ "params": 10244643,
  "labels": {
   "punct": [
    "NONE",
@@ -42,9 +42,9 @@
    "profile": "balanced",
    "precision": "int8",
    "file": "cun-capu.onnx",
-   "bytes": 7252846,
-   "sha256": "a300cbdc6aaac3bd2069271b72497344d852cc1968a462f82ec481210f6056b0",
-   "params": 7070763,
+   "bytes": 10432204,
+   "sha256": "cae5909f7febba8faf24235cceeabe3426d7cbb1465e063fd57a9595a62833b5",
+   "params": 10244643,
    "network": {
     "hidden": 288,
     "emb_dim": 160,
@@ -67,44 +67,44 @@
    "recommended": true,
    "metrics": {
     "gold": {
-     "punct_acc": 1.0,
-     "case_acc": 0.9925,
-     "both_acc": 0.9925,
-     "sentence_exact": 0.92,
+     "punct_acc": 0.9888,
+     "case_acc": 1.0,
+     "both_acc": 0.9888,
+     "sentence_exact": 0.88,
      "sentences": 25
     },
     "silver_test": {
-     "punct_acc": 0.9871,
-     "case_acc": 0.9945,
-     "both_acc": 0.9819,
-     "sentence_exact": 0.7674,
+     "punct_acc": 0.987,
+     "case_acc": 0.9944,
+     "both_acc": 0.9816,
+     "sentence_exact": 0.7605,
      "sentences": 2021
     },
     "wiki_test": {
-     "punct_acc": 0.9609,
-     "case_acc": 0.9707,
-     "both_acc": 0.9335,
+     "punct_acc": 0.9594,
+     "case_acc": 0.9714,
+     "both_acc": 0.9329,
      "sentence_exact": 0.362,
      "sentences": 873
     },
     "wiki2_test": {
-     "punct_acc": 0.9594,
-     "case_acc": 0.9571,
-     "both_acc": 0.9189,
-     "sentence_exact": 0.3181,
+     "punct_acc": 0.96,
+     "case_acc": 0.958,
+     "both_acc": 0.9202,
+     "sentence_exact": 0.3265,
      "sentences": 833
     }
    }
   },
   {
-   "profile": "balanced",
-   "precision": "fp32",
+   "profile": "max",
+   "precision": "int8",
    "file": "cun-capu-max.onnx",
-   "bytes": 28272528,
-   "sha256": "4b6592f40007adf18193c7ec25990c2db97e31b27b1417686ccd403e04f285c0",
-   "params": 7070763,
+   "bytes": 19198662,
+   "sha256": "79c6ef6c63856159fbe73b59ab1375247ed7ce5b2f81ac43522cec4e4e3c16f2",
+   "params": 18928675,
    "network": {
-    "hidden": 288,
+    "hidden": 512,
     "emb_dim": 160,
     "dilations": [
      1,
@@ -121,35 +121,35 @@
      32
     ]
    },
-   "quantization": "fp32",
+   "quantization": "int8-static-qdq",
    "recommended": false,
    "metrics": {
     "gold": {
-     "punct_acc": 1.0,
-     "case_acc": 0.9925,
-     "both_acc": 0.9925,
-     "sentence_exact": 0.92,
+     "punct_acc": 0.9925,
+     "case_acc": 0.9963,
+     "both_acc": 0.9888,
+     "sentence_exact": 0.88,
      "sentences": 25
     },
     "silver_test": {
-     "punct_acc": 0.9871,
-     "case_acc": 0.9945,
-     "both_acc": 0.9819,
-     "sentence_exact": 0.765,
+     "punct_acc": 0.9868,
+     "case_acc": 0.9944,
+     "both_acc": 0.9815,
+     "sentence_exact": 0.7655,
      "sentences": 2021
     },
     "wiki_test": {
-     "punct_acc": 0.9609,
-     "case_acc": 0.9705,
-     "both_acc": 0.9331,
-     "sentence_exact": 0.362,
+     "punct_acc": 0.9602,
+     "case_acc": 0.9713,
+     "both_acc": 0.9333,
+     "sentence_exact": 0.3677,
      "sentences": 873
     },
     "wiki2_test": {
-     "punct_acc": 0.9597,
-     "case_acc": 0.9576,
-     "both_acc": 0.9194,
-     "sentence_exact": 0.3217,
+     "punct_acc": 0.9613,
+     "case_acc": 0.9579,
+     "both_acc": 0.9216,
+     "sentence_exact": 0.3265,
      "sentences": 833
     }
    }
@@ -158,9 +158,9 @@
    "profile": "compact",
    "precision": "int8",
    "file": "cun-capu-lite.onnx",
-   "bytes": 2296933,
-   "sha256": "20754a9d3bced0d355e7bfff5e714bd4ff0de44e57310ef540090ea86096f1cc",
-   "params": 2191867,
+   "bytes": 3359440,
+   "sha256": "c4c9b51a1527c52d01104e5ce3b01627bcf9581e852b1b32c7b9313a096c695a",
+   "params": 3248899,
    "network": {
     "hidden": 128,
     "emb_dim": 80,
@@ -181,31 +181,31 @@
    "recommended": false,
    "metrics": {
     "gold": {
-     "punct_acc": 0.9888,
-     "case_acc": 0.9963,
+     "punct_acc": 0.9925,
+     "case_acc": 0.9925,
      "both_acc": 0.985,
      "sentence_exact": 0.84,
      "sentences": 25
     },
     "silver_test": {
-     "punct_acc": 0.9836,
-     "case_acc": 0.9938,
-     "both_acc": 0.9776,
-     "sentence_exact": 0.7204,
+     "punct_acc": 0.9835,
+     "case_acc": 0.9933,
+     "both_acc": 0.9772,
+     "sentence_exact": 0.7199,
      "sentences": 2021
     },
     "wiki_test": {
      "punct_acc": 0.9538,
-     "case_acc": 0.967,
-     "both_acc": 0.9232,
-     "sentence_exact": 0.3081,
+     "case_acc": 0.9672,
+     "both_acc": 0.9234,
+     "sentence_exact": 0.3276,
      "sentences": 873
     },
     "wiki2_test": {
-     "punct_acc": 0.9515,
-     "case_acc": 0.9536,
-     "both_acc": 0.9087,
-     "sentence_exact": 0.2881,
+     "punct_acc": 0.9517,
+     "case_acc": 0.9531,
+     "both_acc": 0.9078,
+     "sentence_exact": 0.2701,
      "sentences": 833
     }
    }
@@ -214,91 +214,91 @@
  "metrics": {
   "balanced-int8": {
    "gold": {
-    "punct_acc": 1.0,
-    "case_acc": 0.9925,
-    "both_acc": 0.9925,
-    "sentence_exact": 0.92,
+    "punct_acc": 0.9888,
+    "case_acc": 1.0,
+    "both_acc": 0.9888,
+    "sentence_exact": 0.88,
     "sentences": 25
    },
    "silver_test": {
-    "punct_acc": 0.9871,
-    "case_acc": 0.9945,
-    "both_acc": 0.9819,
-    "sentence_exact": 0.7674,
+    "punct_acc": 0.987,
+    "case_acc": 0.9944,
+    "both_acc": 0.9816,
+    "sentence_exact": 0.7605,
     "sentences": 2021
    },
    "wiki_test": {
-    "punct_acc": 0.9609,
-    "case_acc": 0.9707,
-    "both_acc": 0.9335,
+    "punct_acc": 0.9594,
+    "case_acc": 0.9714,
+    "both_acc": 0.9329,
     "sentence_exact": 0.362,
     "sentences": 873
    },
    "wiki2_test": {
-    "punct_acc": 0.9594,
-    "case_acc": 0.9571,
-    "both_acc": 0.9189,
-    "sentence_exact": 0.3181,
+    "punct_acc": 0.96,
+    "case_acc": 0.958,
+    "both_acc": 0.9202,
+    "sentence_exact": 0.3265,
     "sentences": 833
    }
   },
-  "balanced-fp32": {
+  "max-int8": {
    "gold": {
-    "punct_acc": 1.0,
-    "case_acc": 0.9925,
-    "both_acc": 0.9925,
-    "sentence_exact": 0.92,
+    "punct_acc": 0.9925,
+    "case_acc": 0.9963,
+    "both_acc": 0.9888,
+    "sentence_exact": 0.88,
     "sentences": 25
    },
    "silver_test": {
-    "punct_acc": 0.9871,
-    "case_acc": 0.9945,
-    "both_acc": 0.9819,
-    "sentence_exact": 0.765,
+    "punct_acc": 0.9868,
+    "case_acc": 0.9944,
+    "both_acc": 0.9815,
+    "sentence_exact": 0.7655,
     "sentences": 2021
    },
    "wiki_test": {
-    "punct_acc": 0.9609,
-    "case_acc": 0.9705,
-    "both_acc": 0.9331,
-    "sentence_exact": 0.362,
+    "punct_acc": 0.9602,
+    "case_acc": 0.9713,
+    "both_acc": 0.9333,
+    "sentence_exact": 0.3677,
     "sentences": 873
    },
    "wiki2_test": {
-    "punct_acc": 0.9597,
-    "case_acc": 0.9576,
-    "both_acc": 0.9194,
-    "sentence_exact": 0.3217,
+    "punct_acc": 0.9613,
+    "case_acc": 0.9579,
+    "both_acc": 0.9216,
+    "sentence_exact": 0.3265,
     "sentences": 833
    }
   },
   "compact-int8": {
    "gold": {
-    "punct_acc": 0.9888,
-    "case_acc": 0.9963,
+    "punct_acc": 0.9925,
+    "case_acc": 0.9925,
     "both_acc": 0.985,
     "sentence_exact": 0.84,
     "sentences": 25
    },
    "silver_test": {
-    "punct_acc": 0.9836,
-    "case_acc": 0.9938,
-    "both_acc": 0.9776,
-    "sentence_exact": 0.7204,
+    "punct_acc": 0.9835,
+    "case_acc": 0.9933,
+    "both_acc": 0.9772,
+    "sentence_exact": 0.7199,
     "sentences": 2021
    },
    "wiki_test": {
     "punct_acc": 0.9538,
-    "case_acc": 0.967,
-    "both_acc": 0.9232,
-    "sentence_exact": 0.3081,
+    "case_acc": 0.9672,
+    "both_acc": 0.9234,
+    "sentence_exact": 0.3276,
     "sentences": 873
    },
    "wiki2_test": {
-    "punct_acc": 0.9515,
-    "case_acc": 0.9536,
-    "both_acc": 0.9087,
-    "sentence_exact": 0.2881,
+    "punct_acc": 0.9517,
+    "case_acc": 0.9531,
+    "both_acc": 0.9078,
+    "sentence_exact": 0.2701,
     "sentences": 833
    }
   }
