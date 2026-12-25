@@ -205,7 +205,7 @@ def test_join_lines_keeps_newlines_and_shares_context():
         text = "hôm nay chúng tôi đi học\nsau đó cả nhóm\nđi ăn phở ở hà nội\n\nđoạn mới bắt đầu ở đây"
         out = r.restore(text, join_lines=True)
         assert out.count("\n") == text.count("\n") and "\n\n" in out
-        assert out.split("\n")[1][:1].islower(), out  # dòng giữa câu không bị viết hoa
+        assert out.split("\n")[2][:1].islower(), out  # dòng giữa câu không bị viết hoa
         assert out.split("\n\n")[1][:1].isupper(), out  # đoạn mới vẫn viết hoa đầu
 
 
@@ -225,6 +225,7 @@ def _fake_restorer(punct=0, case=0):
     from cuncapu.infer import Restorer
     r = Restorer.__new__(Restorer)
     r.predict_labels = lambda sylls, *_margin: ([punct] * len(sylls), [case] * len(sylls))
+    r._soft_wrapped = lambda _lines: False
     return r
 
 
@@ -317,7 +318,7 @@ def test_line_ends_are_kept():
 def test_detached_marks_count_as_punctuated_input():
     from cuncapu.features import PUNCTUATED_MIN_MARGIN
     r, margins = _fake_restorer(), []
-    r.predict_labels = lambda sylls, margin, _case=None: margins.append(margin) or ([0] * len(sylls), [0] * len(sylls))
+    r.predict_labels = lambda sylls, margin, *_rest: margins.append(margin) or ([0] * len(sylls), [0] * len(sylls))
     r.restore("trời đẹp . tôi đi chơi\ntrời đẹp tôi đi chơi")
     assert margins == [PUNCTUATED_MIN_MARGIN, 0.0]
 
@@ -342,7 +343,118 @@ def test_deliberate_case_changes_only_with_a_clear_margin():
     assert predict_windows(run(CASED_MIN_MARGIN + 0.1), ["nam"], 0.0, [1])[1] == [0]
     assert predict_windows(run(0.1), ["nam"], 0.0, [-1])[1] == [0]
     r, seen = _fake_restorer(), []
-    r.predict_labels = lambda sylls, _margin, case=None: seen.append(case) or ([0] * len(sylls), [0] * len(sylls))
+    r.predict_labels = lambda sylls, _margin, case, *_rest: seen.append(case) or ([0] * len(sylls), [0] * len(sylls))
     for line in ("Tôi gặp anh Nam, rồi về.", "tôi gặp anh nam, rồi về.", "Tôi Gặp Anh Nam, rồi về.", "Tôi gặp anh Nam"):
         r.restore(line)
     assert seen == [[1, 0, 0, 1, 0, 0], None, None, None]
+
+
+@pytest.mark.skipif(not HAS_MODEL, reason="models/cun-capu.onnx not populated (release pending)")
+def test_soft_wrapped_lines_share_one_context():
+    from cuncapu import Restorer
+    text = "hôm nay chính phủ họp bàn về việc xây dựng thêm\nnhiều trường học mới ở các tỉnh miền núi phía bắc\nđể trẻ em vùng cao không phải đi học quá xa"
+    with Restorer(model_dir=PUBLIC / "models") as r:
+        assert r.restore(text) == r.restore(text, join_lines=True)
+        assert r.restore(text, join_lines=False) != r.restore(text)
+        for lines in ("- mua rau\n- mua thịt\n- mua gạo", "bước 1 đun nước\nbước 2 cho mì vào",
+                      "Hôm nay tôi đi học.\nNgày mai tôi nghỉ."):
+            assert r.restore(lines) == r.restore(lines, join_lines=False)
+        assert r.restore(text, mode="stream") == r.restore(text, mode="stream", join_lines=False)
+
+
+def test_line_end_needs_a_clear_margin_only_in_a_text_of_several_lines():
+    from cuncapu.features import LINE_END_NONE_BIAS, PUNCTUATED_MIN_MARGIN
+    r, seen = _fake_restorer(), []
+    r.predict_labels = lambda sylls, _margin, _case, end: seen.append(end) or ([0] * len(sylls), [0] * len(sylls))
+    r.restore("giới thiệu chung")
+    r.restore("giới thiệu chung\nđây là một câu")
+    r.restore("Giới thiệu chung\nđây là một câu.")
+    assert seen == [0.0, LINE_END_NONE_BIAS, LINE_END_NONE_BIAS, LINE_END_NONE_BIAS + PUNCTUATED_MIN_MARGIN, LINE_END_NONE_BIAS]
+
+
+def test_many_fillers_do_not_reach_the_model():
+    import numpy as np
+    from cuncapu.infer import Restorer
+    r, seen = Restorer.__new__(Restorer), []
+
+    def run(chunk):
+        seen.append(list(chunk))
+        punct = np.zeros((len(chunk), 6), np.float32)
+        punct[-1, 2] = 1
+        return punct, np.zeros((len(chunk), 5), np.float32)
+    r._run = run
+    p_ids, _ = r.predict_labels("ừ tôi ờ nghĩ ừm là được ờ".split())
+    assert seen == ["ừ tôi nghĩ là được".split()] and p_ids == [0, 0, 0, 0, 0, 0, 1, 2]
+    r.predict_labels("tôi ờ nghĩ ừm thế".split())  # ít hơn 3 tiếng đệm: model đọc nguyên dòng
+    assert seen[-1] == "tôi ờ nghĩ ừm thế".split()
+    assert len(r.predict_labels(["tôi", "ờ"] * 20_000)[0]) == 40_000
+
+
+def test_code_blocks_and_subtitle_times_are_copied():
+    code = "```sh\npip install cuncapu\n\n# xong\n```"
+    r = _fake_restorer(punct=2)
+    for join in (None, True, False):
+        assert r.restore(f"chạy lệnh\n{code}\nrồi mở tệp", join_lines=join) == f"Chạy. Lệnh.\n{code}\nRồi. Mở. Tệp."
+        srt = "1\r\n00:00:01,000 --> 00:00:03,000\r\nxin chào\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\ntạm biệt"
+        assert r.restore(srt, join_lines=join) == srt.replace("xin chào", "Xin. Chào.").replace("tạm biệt", "Tạm. Biệt.")
+
+
+def test_soft_wrap_rules_that_need_no_model():
+    import numpy as np
+    from cuncapu.infer import _WRAP_SYLLABLES, Restorer
+    r, runs = Restorer.__new__(Restorer), []
+
+    def run(chunk):
+        runs.append(len(chunk))
+        return np.zeros((len(chunk), 6), np.float32) + np.array([9, 0, 0, 0, 0, 0], np.float32), None
+    r._run = run
+    wrapped = ["tôi đi học", "ở trường làng"]
+    assert r._soft_wrapped(wrapped) and runs == [6]
+    assert r._soft_wrapped(["- " + wrapped[0], wrapped[1]])  # một mục dài bị ngắt dòng
+    assert r._soft_wrapped(wrapped * 6 + ["- rồi về nhà", "ăn cơm"])  # gạch đầu dòng ngẫu nhiên trong văn bản dài
+    runs.clear()
+    for lines in (["tôi đi học"], ["tôi đi học", "- ở trường làng"], ["Tôi đi học", "Ở trường làng"],
+                  ["tôi đi học.", "ở trường làng"], ["quê hương là gì hở mẹ"] * 4, ["chú bé loắt choắt"] * 4,
+                  ["từ " * (_WRAP_SYLLABLES + 1), "ở trường làng"], ["tôi đi học", "---"]):
+        assert not r._soft_wrapped(lines), lines
+    assert runs == []
+
+
+@pytest.mark.skipif(not HAS_MODEL, reason="models/cun-capu.onnx not populated (release pending)")
+def test_a_wrapped_block_costs_one_model_call(monkeypatch):
+    from cuncapu import Restorer, infer
+    calls, encode = [], infer.encode_batch
+    monkeypatch.setattr(infer, "encode_batch", lambda seqs, vocab: calls.append(1) or encode(seqs, vocab))
+    text = "hôm nay chính phủ họp bàn về việc xây dựng thêm\nnhiều trường học mới ở các tỉnh miền núi phía bắc"
+    with Restorer(model_dir=PUBLIC / "models") as r:
+        out = r.restore(text)
+        assert len(calls) == 1 and out == r.restore(text, join_lines=True) and len(calls) == 2
+
+
+@pytest.mark.skipif(not HAS_MODEL, reason="models/cun-capu.onnx not populated (release pending)")
+def test_cli_hands_over_the_whole_text(tmp_path, capsys, monkeypatch):
+    from cuncapu import Restorer, cli
+    wrapped = "hôm nay chính phủ họp bàn về việc xây dựng thêm\nnhiều trường học mới ở các tỉnh miền núi phía bắc"
+    a, b = tmp_path / "a.txt", tmp_path / "b.txt"
+    a.write_bytes((wrapped + "\n   \n\nxin chào\n").replace("\n", "\r\n").encode())
+    b.write_text("hà nội là thủ đô của việt nam", encoding="utf-8")
+    model = ["--model-dir", str(PUBLIC / "models"), "--threads", "1"]
+    with Restorer(model_dir=PUBLIC / "models", threads=1) as r:
+        assert cli.main([*model, str(a), str(b)]) == 0
+        assert capsys.readouterr().out == r.restore(wrapped + "\n\n\nxin chào") + "\n" + r.restore(b.read_text("utf-8")) + "\n"
+        assert cli.main([*model, "--no-join-lines", str(a)]) == 0
+        assert capsys.readouterr().out == r.restore(wrapped + "\n\n\nxin chào", join_lines=False) + "\n"
+    assert cli.main([*model, "--json", str(a)]) == 0
+    assert [bool(line) for line in capsys.readouterr().out.split("\n")] == [True, True, False, False, True, False]
+    assert cli.main([*model, str(a), str(tmp_path / "missing.txt")]) == 2 and not capsys.readouterr().out
+    monkeypatch.setattr("sys.stdin", __import__("io").StringIO(""))
+    assert cli.main(model) == 0 and capsys.readouterr().out == ""
+
+
+def test_cli_blocks_end_at_an_empty_line(monkeypatch):
+    from cuncapu import cli
+    monkeypatch.setattr(cli, "_BLOCK_CHARS", 10)
+    lines = ["một hai ba", "bốn", "", "```", "mã dài dài", "", "```", "", "năm"]
+    assert list(cli._blocks(lines)) == [lines[:3], lines[3:8], lines[8:]]
+    assert [len(block) for block in cli._blocks(["x" * 9] * 14)] == [6, 6, 2]
+    assert list(cli._blocks([])) == []

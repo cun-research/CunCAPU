@@ -2,11 +2,13 @@
 
 Any runtime implementing this document reproduces the reference
 (`src/cuncapu/features.py` + `infer.py`) from `cun-capu.onnx` + `vocab.json`.
+Complete ports: `examples/node/cuncapu.mjs`, `examples/java/CunCapu.java`,
+`examples/csharp/CunCapu.cs`, `examples/rust/src/cuncapu.rs`.
 
 ## Deployment format decision
 
 - **A. Standard ONNX + small adapter (chosen).** Graph consumes ids/masks;
-  text processing is ~120 lines per language, specified exactly below.
+  text processing is 300 to 400 lines per language, specified exactly below.
 - **B. Self-contained graph.** Not practical: no standard ONNX op for
   blake2b OOV hashing or arbitrary dictionary lookup.
 - **C. ORT Extensions/custom ops.** Its tokenizers target BPE/WordPiece,
@@ -38,8 +40,17 @@ characters from each token with the two sets below (punctuation runs dropped
 entirely; tokens without a letter or digit dropped). Internal punctuation
 (hyphens, decimal points) is kept. 4. Lowercase for ids/chars; feats use the
 raw surface. Numbers, dates, times, versions and paths ARE model
-syllables (context for punctuation), but their text is never re-cased. Long
-text: process per line (blank lines preserved); see "Long inputs" below.
+syllables (context for punctuation), but their text is never re-cased. A text
+of several lines is first split into units; see "Lines and paragraphs" below.
+
+Character classes are those of Python. Whitespace is U+0009 to U+000D, U+001C
+to U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F,
+U+205F and U+3000. A letter is Unicode category L, a number is category N, a
+word character (`\w`) is a letter, a number or `_`, and `\d` is category Nd only.
+Combining marks are none of these. `has_digit` is true for Nd and for
+superscript, subscript and circled digits. Upper and lower case follow the
+Unicode properties Uppercase and Lowercase. The regular expressions below use the
+same classes.
 
 The strip sets are exact; a missing character gives different syllables.
 Opening brackets and quotes are leading, closing ones and sentence marks and `%`
@@ -66,8 +77,8 @@ spaces.
 
 **Mandatory post-rule (part of the contract):** the case head predicts
 *intrinsic* case only (proper names, acronyms); a sentence-initial common
-word is predicted `lower`. Uppercase the first letter of the text and of the
-syllable after every `. ? !` (predicted or already present). Do NOT uppercase
+word is predicted `lower`. Uppercase the first letter of every unit (a line or a
+block of joined lines, see below) and of the syllable after every `. ? !` (predicted or already present). Do NOT uppercase
 after `,` or `:`. This is what keeps "..., tôi" lowercase after a comma.
 Two kinds of token are exempt (new in v1.1.0): a token whose first letter
 comes directly after a digit (`50kg`, `8h30`, `1,5kg`; but `1.mở` becomes
@@ -84,11 +95,97 @@ end). Every kept label then has ≥128 syllables of context on both sides
 (≥ the TCN receptive field), so the result equals a single full-length pass.
 Reference: `features.window_plan` / `predict_windows`.
 
+## Lines and paragraphs (new in v1.2.0)
+
+Up to v1.1.0 every line was restored on its own. Now a line break can be a soft
+wrap (subtitles, speech recognition, wrapped e-mail). A **unit** is one line, or
+one block of lines that belong together. Each unit is one model context. Line
+breaks stay exactly where they were.
+
+1. Split the text at these separators, first match from the left, and copy the
+   separators unchanged. `^` is the start of a line.
+   - A fenced code block: ``^[ \t]*```[^`\n]*\n(?s:.*?\n)?[ \t]*```[^\n]*``
+   - A subtitle time line, with the number line above it:
+     `^(?:[0-9]+[ \t\r]*\n)?[ \t]*[0-9:.,]+ --> [^\n]*`
+   - A blank line: `\n[ \t\r]*\n`
+2. Decide for each block between them whether it is **joined** (one unit) or
+   not (each line is a unit). `join_lines=True` joins every block,
+   `join_lines=False` joins none. The default (`None`) detects it with the test
+   below, except in `stream` mode, where it means `False`.
+3. If the text has more than one unit that is not blank, add
+   `LINE_END_NONE_BIAS` = 1.75 to the `NONE` logit of the last syllable of every
+   unit, before the argmax and before the margin of already punctuated input.
+   Headings and list items then keep their bare end. If the text also has a mark
+   somewhere outside the separators (`\w[.,;:?!]` before whitespace or the end),
+   add 2.5 more (`PUNCTUATED_MIN_MARGIN`) for a unit whose first character after
+   whitespace is upper case: in finished text such a line is a heading.
+   A text with one unit gets no bias.
+
+**Test for a soft-wrapped block.** Remove line breaks at both ends of the block
+and split it at `\n`. It is not joined when one of these is true:
+
+- It has fewer than 2 lines.
+- It is verse: at least 4 lines, and either all have the same number of
+  whitespace tokens, 4 to 8, or the numbers alternate 6, 8, 6, 8 or 8, 6, 8, 6.
+- List items: the lines after the first one that match this pattern (ignore case)
+  are at least a tenth of all lines of the block.
+  `^\s*(?:[-–—•*+·▪►✓>|#]|\(?(?:\d{1,3}|[a-zđ]|[ivx]{1,4})[.)/]\s|(?:bước|bài|chương|điều|phần|câu)\s+\d+\b)`
+- No open line end. A line end is open when another line follows and the line,
+  without whitespace at its end, does not end with one of `. ? ! : ; … ” "`.
+- The block is cased (it has an upper-case character, and not every line is
+  completely upper case) and fewer than half of the lines after an open end
+  start with a lower-case character or a digit.
+
+If none is true, ask the model. Take the syllables of the lines in order, at most
+the first 200, and run them as one input. For each line end inside them (the last
+syllable of a line with syllables, when another syllable follows in the input)
+take P(`NONE`) = softmax of the 6 punctuation logits at `NONE`. The block is joined
+when the sum of (P(`NONE`) - centre) over these line ends is at least the
+minimum. There must be at least one such line end.
+
+| Block | centre | minimum |
+|---|---|---|
+| not cased | 0.70 | 0.27 |
+| cased | 0.50 | -0.20 |
+
+A joined block with at most 200 syllables needs the same model input again, so
+the logits can be used twice.
+
+**Hesitation sounds.** `ờ ờm ừm uhm uhmm ừmm ờờ` (compared in lower case) are
+fillers, except as the first syllable of a unit or after `ậm ỡm ầm ù à`. When a
+unit has 3 or more, the model reads the unit without them. The labels go back to
+the remaining syllables and a filler gets `NONE` and `lower`. Then:
+
+- A single filler between two remaining syllables gets `,` when the syllable
+  before it got `.`, `?` or `!`.
+- If the unit ends with fillers and the last remaining syllable got a mark, the
+  mark moves to the last filler and the syllable gets `,`.
+
+### Constants that belong to the model version
+
+These numbers were fitted for the weights of this release and may change with new
+weights. Each runtime has them in one place as named constants.
+
+| Constant | Value |
+|---|---|
+| `LINE_END_NONE_BIAS` | 1.75 |
+| `PUNCTUATED_MIN_MARGIN` | 2.5 |
+| `CASED_MIN_MARGIN` | 3.0 |
+| `_WRAP_LOWER` (centre, minimum) | 0.70, 0.27 |
+| `_WRAP_CASED` (centre, minimum) | 0.50, -0.20 |
+| `_WRAP_SYLLABLES` | 200 |
+| `_MIN_FILLERS` | 3 |
+
 ## Golden vectors
 
 `tests/golden.json`: {text, syllables, tags[{syllable,punct,case}], restored}
 generated from the shipped artifact at release time. Note `restored` in
 golden vectors uses model labels + the reference sentence-cap post-rule.
+
+`examples/fixture.json`, list `restore`: {text, options, restored} for texts of
+one and several lines in all modes. An option that is absent has its default.
+`python examples/make_fixture.py texts.json big.json` writes the same list for
+your own texts, and every parity program in `examples/` accepts such a file.
 
 ## Span-preserving reconstruction and modes (wrapper contract)
 
@@ -141,10 +238,7 @@ text spans so existing content is never destroyed:
   inserts a mark on the last syllable and does not capitalize the first one
   unless `capitalize_first=True`). `ensure_final_period` is ignored in
   stream mode.
-- Lines: by default every line is restored on its own (blank lines kept).
-  `join_lines=True` treats single newlines as soft wraps (subtitles, ASR
-  segments, wrapped text): each blank-line-separated paragraph is one model
-  context and the newlines stay exactly where they were.
+- Lines: "line" in this list means one unit of "Lines and paragraphs" above.
 - Already-punctuated input: if a line already contains any of `. , ; : ? !`
   after a word (attached or, since v1.1.0, detached), a new mark is inserted
   only where its logit exceeds the `NONE` logit by at least 2.5

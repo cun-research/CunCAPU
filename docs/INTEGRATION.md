@@ -34,7 +34,7 @@ model_dir = snapshot_download("cun-research/CunCAPU")  # contains vocab.json + *
 
 ```bash
 pip install .            # from the GitHub repo, or pip install cuncapu
-python -m cuncapu --help # CLI: stdin/files -> restored lines
+python -m cuncapu --help # CLI: stdin/files -> restored text, same number of lines
 ```
 
 ```python
@@ -55,11 +55,15 @@ r.close()
   existing capitals; only fills lowercase/missing marks), `stream`
   (preserve semantics, never forces a final period — buffer whole sentences
   yourself).
+- Pass a text of several lines as a whole. Soft line breaks are detected;
+  `join_lines=True` or `False` decides it yourself (see the contract,
+  "Lines and paragraphs").
 
 ## Node.js (verified — onnxruntime-node)
 
 Full working example: [`examples/node/example.mjs`](../examples/node/example.mjs)
-(includes vendored BLAKE2b for OOV hashing; no other deps).
+with the port in [`cuncapu.mjs`](../examples/node/cuncapu.mjs) (includes vendored
+BLAKE2b for OOV hashing; no other deps).
 
 ```bash
 cd examples/node && npm install && node example.mjs
@@ -87,8 +91,8 @@ file; the JS featurization above works unchanged.
 
 ## Browser / WebAssembly (onnxruntime-web)
 
-Same contract and the same JS encoder as the Node example, with
-`onnxruntime-web` instead of `onnxruntime-node`. Notes:
+Same contract and the same `cuncapu.mjs` as the Node example: pass the
+`onnxruntime-web` module instead of `onnxruntime-node`. Notes:
 
 - `ort.env.wasm.wasmPaths` must point at the `.wasm` assets; multi-threading
   (`ort.env.wasm.numThreads > 1`) requires cross-origin isolation
@@ -115,18 +119,23 @@ Ort::Session sess(env, L"cun-capu.onnx", so);
 //   outputs: punct_logits float32 [1,T,6], case_logits float32 [1,T,5]
 ```
 
-## Rust (experimental sketch)
+## Rust
 
-`ort` crate with the `ndarray`-free tensor API mirrors the C++ flow:
-build session from `cun-capu.onnx`, port featurization (the `unicode-
-normalization` crate covers NFC; BLAKE2b via `blake2` crate with 8-byte
-digest). Chunking/argmax rules are identical to the contract.
+Full port: [`examples/rust/src/cuncapu.rs`](../examples/rust/src/cuncapu.rs)
+(crates `ort`, `blake2`, `regex`, `unicode-normalization`, `serde_json`).
+`cargo run --release` in `examples/rust` compares it with the Python reference.
 
 ## C# (.NET)
 
-`Microsoft.ML.OnnxRuntime` (NuGet): `InferenceSession`, `DenseTensor<long>`
-for ids and `DenseTensor<float>` for masks/feats; same chunking rules.
-Featurization port is mechanical from `features.py`.
+Full port: [`examples/csharp/CunCapu.cs`](../examples/csharp/CunCapu.cs)
+(NuGet `Microsoft.ML.OnnxRuntime`, `SauceControl.Blake2Fast`). `dotnet run -c
+Release` in `examples/csharp` compares it with the Python reference.
+
+## Java
+
+Full port: [`examples/java/CunCapu.java`](../examples/java/CunCapu.java) (Maven
+`onnxruntime`, `bcprov-jdk18on`, `gson`). `examples/java/run.sh` compares it with
+the Python reference.
 
 ## Go
 
@@ -154,7 +163,11 @@ validate against `tests/golden.json` before shipping.
    keep their case (see contract doc). The reference wrappers also do
    span-preserving reconstruction (code, URLs, emails protected; numbers,
    dates, paths sent to the model but copied verbatim). `tests/golden.json`
-   pins the reference behavior — validate your port against it.
+   and `examples/fixture.json` pin the reference behavior — validate your port
+   against them.
+5. Text of several lines: soft wraps, line ends, fenced code and subtitle time
+   lines follow "Lines and paragraphs" in the contract. A port that works line
+   by line gives other results.
 
 ## Troubleshooting
 

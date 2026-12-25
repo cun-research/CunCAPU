@@ -10,6 +10,24 @@ from . import __version__
 from .features import nfc
 from .infer import Restorer
 
+_BLOCK_CHARS = 100_000
+
+
+def _blocks(lines: list[str]):
+    """Big input in pieces that end at an empty line outside fenced code (without one: at 5 times the size)."""
+    # shortcut: a piece alone decides whether the text has several lines and marks; matters only for a last piece
+    # of one line, pass both to restore() if that ever shows.
+    start = size = 0
+    fenced = False
+    for i, line in enumerate(lines, 1):
+        size += len(line)
+        fenced ^= line.lstrip().startswith("```")
+        if size >= _BLOCK_CHARS and (not line and not fenced or size >= 5 * _BLOCK_CHARS):
+            yield lines[start:i]
+            start, size = i, 0
+    if start < len(lines):
+        yield lines[start:]
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="cuncapu",
@@ -19,8 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--no-capitalize-first", action="store_true")
     ap.add_argument("--ensure-final-period", action="store_true")
-    ap.add_argument("--join-lines", action="store_true",
-                    help="xuống dòng đơn = ngắt mềm (phụ đề/ASR): cả đoạn dùng chung ngữ cảnh")
+    ap.add_argument("--join-lines", action=argparse.BooleanOptionalAction, default=None,
+                    help="xuống dòng đơn = ngắt mềm (phụ đề/ASR): cả đoạn dùng chung ngữ cảnh; "
+                         "--no-join-lines: mỗi dòng độc lập (mặc định: tự nhận biết)")
     ap.add_argument("--json", action="store_true", help="JSON [{syllable,punct,case}] mỗi dòng")
     ap.add_argument("--version", action="version", version=f"cuncapu {__version__}")
     ap.add_argument("files", nargs="*", help="file đầu vào (mặc định stdin); '-' = stdin")
@@ -31,29 +50,21 @@ def main(argv: list[str] | None = None) -> int:
     except (FileNotFoundError, OSError) as e:
         print(f"cuncapu: {e}", file=sys.stderr)
         return 2
-    lines: list[str] = []
+    texts: list[list[str]] = []
     try:
         for f in args.files or ["-"]:
             src = sys.stdin.read() if f == "-" else Path(f).read_text(encoding="utf-8")
-            lines.extend(src.splitlines())
+            texts.append([line if line.strip() else "" for line in src.splitlines()])
     except (OSError, UnicodeDecodeError) as e:
         print(f"cuncapu: {e}", file=sys.stderr)
         return 2
-    if args.join_lines and not args.json:
-        text = "\n".join(lines)
-        out = [r.restore(text, capitalize_first=not args.no_capitalize_first,
-                         ensure_final_period=args.ensure_final_period, join_lines=True)] if text else []
+    if args.json:
+        out = [json.dumps([vars(t) for t in r.tag(line)], ensure_ascii=False) if line else ""
+               for lines in texts for line in lines]
     else:
-        out = []
-        for line in lines:
-            if not line.strip():
-                out.append("")
-                continue
-            if args.json:
-                out.append(json.dumps([vars(t) for t in r.tag(line)], ensure_ascii=False))
-            else:
-                out.append(r.restore(line, capitalize_first=not args.no_capitalize_first,
-                                     ensure_final_period=args.ensure_final_period))
+        out = [r.restore("\n".join(block), capitalize_first=not args.no_capitalize_first,
+                         ensure_final_period=args.ensure_final_period, join_lines=args.join_lines)
+               for lines in texts for block in _blocks(lines)]
     sys.stdout.write("\n".join(out) + ("\n" if out else ""))
     return 0
 

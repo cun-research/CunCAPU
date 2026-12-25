@@ -1340,7 +1340,7 @@
    {
     "syllable": "khoa",
     "punct": "NONE",
-    "case": "lower"
+    "case": "capital"
    },
    {
     "syllable": "hà",
@@ -1373,7 +1373,7 @@
     "case": "lower"
    }
   ],
-  "restored": "Trường Đại học Bách khoa Hà Nội tuyển sinh năm nay."
+  "restored": "Trường Đại học Bách Khoa Hà Nội tuyển sinh năm nay."
  },
  {
   "text": "hệ thống giao thông công cộng cần được cải thiện",
@@ -1924,5 +1924,347 @@
    }
   ],
   "restored": "Hà Nội là thủ đô của Việt Nam, tôi yêu nó."
+ },
+ {
+  "text": "hôm nay chính phủ họp bàn về việc xây dựng thêm\nnhiều trường học mới ở các tỉnh miền núi phía bắc",
+  "syllables": [
+   "hôm",
+   "nay",
+   "chính",
+   "phủ",
+   "họp",
+   "bàn",
+   "về",
+   "việc",
+   "xây",
+   "dựng",
+   "thêm",
+   "nhiều",
+   "trường",
+   "học",
+   "mới",
+   "ở",
+   "các",
+   "tỉnh",
+   "miền",
+   "núi",
+   "phía",
+   "bắc"
+  ],
+  "tags": [
+   {
+    "syllable": "hôm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nay",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chính",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "phủ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "họp",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bàn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "về",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "việc",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "xây",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "dựng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thêm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nhiều",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trường",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "mới",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ở",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "các",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tỉnh",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "miền",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "núi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "phía",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "bắc",
+    "punct": ".",
+    "case": "capital"
+   }
+  ],
+  "restored": "Hôm nay chính phủ họp bàn về việc xây dựng thêm\nnhiều trường học mới ở các tỉnh miền núi phía Bắc."
+ },
+ {
+  "text": "giới thiệu chung\ntrường được thành lập năm 1995 với hơn hai trăm học sinh",
+  "syllables": [
+   "giới",
+   "thiệu",
+   "chung",
+   "trường",
+   "được",
+   "thành",
+   "lập",
+   "năm",
+   "1995",
+   "với",
+   "hơn",
+   "hai",
+   "trăm",
+   "học",
+   "sinh"
+  ],
+  "tags": [
+   {
+    "syllable": "giới",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thiệu",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "chung",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trường",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "được",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thành",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lập",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "năm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "1995",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "với",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hơn",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "hai",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "trăm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "học",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "sinh",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Giới thiệu chung\ntrường được thành lập năm 1995 với hơn hai trăm học sinh."
+ },
+ {
+  "text": "ừ thì ờ tôi nghĩ là ừm cái này ờ nó cũng không khó lắm đâu",
+  "syllables": [
+   "ừ",
+   "thì",
+   "ờ",
+   "tôi",
+   "nghĩ",
+   "là",
+   "ừm",
+   "cái",
+   "này",
+   "ờ",
+   "nó",
+   "cũng",
+   "không",
+   "khó",
+   "lắm",
+   "đâu"
+  ],
+  "tags": [
+   {
+    "syllable": "ừ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "thì",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ờ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "tôi",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nghĩ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "là",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ừm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cái",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "này",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "ờ",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "nó",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "cũng",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "không",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "khó",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "lắm",
+    "punct": "NONE",
+    "case": "lower"
+   },
+   {
+    "syllable": "đâu",
+    "punct": ".",
+    "case": "lower"
+   }
+  ],
+  "restored": "Ừ thì ờ tôi nghĩ là ừm cái này ờ nó cũng không khó lắm đâu."
  }
 ]

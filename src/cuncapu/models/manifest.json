@@ -1,11 +1,11 @@
 {
  "name": "cuncapu",
- "version": "v1.1.0",
+ "version": "v1.2.0",
  "format": "onnx",
  "opset": 17,
  "file": "cun-capu.onnx",
- "bytes": 7252507,
- "sha256": "c98db12e22b62943c9af4ead1d64d5ec15bc96a27738e7a0dd6d7ad7bd6b6ac9",
+ "bytes": 7252846,
+ "sha256": "a300cbdc6aaac3bd2069271b72497344d852cc1968a462f82ec481210f6056b0",
  "vocab_sha256": "e9bc783a336ec9396e20891bd877b1a35d41db51d8434b20f946117e5660de7f",
  "quantization": "int8-static-qdq",
  "params": 7070763,
@@ -42,8 +42,8 @@
    "profile": "balanced",
    "precision": "int8",
    "file": "cun-capu.onnx",
-   "bytes": 7252507,
-   "sha256": "c98db12e22b62943c9af4ead1d64d5ec15bc96a27738e7a0dd6d7ad7bd6b6ac9",
+   "bytes": 7252846,
+   "sha256": "a300cbdc6aaac3bd2069271b72497344d852cc1968a462f82ec481210f6056b0",
    "params": 7070763,
    "network": {
     "hidden": 288,
@@ -68,30 +68,30 @@
    "metrics": {
     "gold": {
      "punct_acc": 1.0,
-     "case_acc": 0.9963,
-     "both_acc": 0.9963,
-     "sentence_exact": 0.96,
+     "case_acc": 0.9925,
+     "both_acc": 0.9925,
+     "sentence_exact": 0.92,
      "sentences": 25
     },
     "silver_test": {
-     "punct_acc": 0.9867,
-     "case_acc": 0.9947,
-     "both_acc": 0.9816,
-     "sentence_exact": 0.7585,
+     "punct_acc": 0.9871,
+     "case_acc": 0.9945,
+     "both_acc": 0.9819,
+     "sentence_exact": 0.7674,
      "sentences": 2021
     },
     "wiki_test": {
-     "punct_acc": 0.9568,
-     "case_acc": 0.971,
-     "both_acc": 0.9305,
-     "sentence_exact": 0.3242,
+     "punct_acc": 0.9609,
+     "case_acc": 0.9707,
+     "both_acc": 0.9335,
+     "sentence_exact": 0.362,
      "sentences": 873
     },
     "wiki2_test": {
-     "punct_acc": 0.9541,
-     "case_acc": 0.9567,
-     "both_acc": 0.9139,
-     "sentence_exact": 0.2665,
+     "punct_acc": 0.9594,
+     "case_acc": 0.9571,
+     "both_acc": 0.9189,
+     "sentence_exact": 0.3181,
      "sentences": 833
     }
    }
@@ -100,8 +100,8 @@
    "profile": "balanced",
    "precision": "fp32",
    "file": "cun-capu-max.onnx",
-   "bytes": 28272193,
-   "sha256": "065c76ba75a0cf7a7ef3f267e93f3f278ecec6af7cfd4e7b77ae19733b92672f",
+   "bytes": 28272528,
+   "sha256": "4b6592f40007adf18193c7ec25990c2db97e31b27b1417686ccd403e04f285c0",
    "params": 7070763,
    "network": {
     "hidden": 288,
@@ -126,30 +126,30 @@
    "metrics": {
     "gold": {
      "punct_acc": 1.0,
-     "case_acc": 0.9963,
-     "both_acc": 0.9963,
-     "sentence_exact": 0.96,
+     "case_acc": 0.9925,
+     "both_acc": 0.9925,
+     "sentence_exact": 0.92,
      "sentences": 25
     },
     "silver_test": {
-     "punct_acc": 0.9869,
-     "case_acc": 0.9948,
+     "punct_acc": 0.9871,
+     "case_acc": 0.9945,
      "both_acc": 0.9819,
-     "sentence_exact": 0.763,
+     "sentence_exact": 0.765,
      "sentences": 2021
     },
     "wiki_test": {
-     "punct_acc": 0.9568,
-     "case_acc": 0.9707,
-     "both_acc": 0.9301,
-     "sentence_exact": 0.323,
+     "punct_acc": 0.9609,
+     "case_acc": 0.9705,
+     "both_acc": 0.9331,
+     "sentence_exact": 0.362,
      "sentences": 873
     },
     "wiki2_test": {
-     "punct_acc": 0.9547,
-     "case_acc": 0.9568,
-     "both_acc": 0.9144,
-     "sentence_exact": 0.2653,
+     "punct_acc": 0.9597,
+     "case_acc": 0.9576,
+     "both_acc": 0.9194,
+     "sentence_exact": 0.3217,
      "sentences": 833
     }
    }
@@ -158,8 +158,8 @@
    "profile": "compact",
    "precision": "int8",
    "file": "cun-capu-lite.onnx",
-   "bytes": 2296589,
-   "sha256": "24d911b615a097ad8f4b60424f439c10c63ac9cefcf48689d7433311689e132f",
+   "bytes": 2296933,
+   "sha256": "20754a9d3bced0d355e7bfff5e714bd4ff0de44e57310ef540090ea86096f1cc",
    "params": 2191867,
    "network": {
     "hidden": 128,
@@ -181,31 +181,31 @@
    "recommended": false,
    "metrics": {
     "gold": {
-     "punct_acc": 0.9925,
+     "punct_acc": 0.9888,
      "case_acc": 0.9963,
-     "both_acc": 0.9888,
-     "sentence_exact": 0.92,
+     "both_acc": 0.985,
+     "sentence_exact": 0.84,
      "sentences": 25
     },
     "silver_test": {
-     "punct_acc": 0.9838,
-     "case_acc": 0.9939,
-     "both_acc": 0.9781,
-     "sentence_exact": 0.7254,
+     "punct_acc": 0.9836,
+     "case_acc": 0.9938,
+     "both_acc": 0.9776,
+     "sentence_exact": 0.7204,
      "sentences": 2021
     },
     "wiki_test": {
-     "punct_acc": 0.9512,
-     "case_acc": 0.9671,
-     "both_acc": 0.9213,
-     "sentence_exact": 0.2841,
+     "punct_acc": 0.9538,
+     "case_acc": 0.967,
+     "both_acc": 0.9232,
+     "sentence_exact": 0.3081,
      "sentences": 873
     },
     "wiki2_test": {
-     "punct_acc": 0.95,
-     "case_acc": 0.9522,
-     "both_acc": 0.9054,
-     "sentence_exact": 0.2353,
+     "punct_acc": 0.9515,
+     "case_acc": 0.9536,
+     "both_acc": 0.9087,
+     "sentence_exact": 0.2881,
      "sentences": 833
     }
    }
@@ -215,94 +215,94 @@
   "balanced-int8": {
    "gold": {
     "punct_acc": 1.0,
-    "case_acc": 0.9963,
-    "both_acc": 0.9963,
-    "sentence_exact": 0.96,
+    "case_acc": 0.9925,
+    "both_acc": 0.9925,
+    "sentence_exact": 0.92,
     "sentences": 25
    },
    "silver_test": {
-    "punct_acc": 0.9867,
-    "case_acc": 0.9947,
-    "both_acc": 0.9816,
-    "sentence_exact": 0.7585,
+    "punct_acc": 0.9871,
+    "case_acc": 0.9945,
+    "both_acc": 0.9819,
+    "sentence_exact": 0.7674,
     "sentences": 2021
    },
    "wiki_test": {
-    "punct_acc": 0.9568,
-    "case_acc": 0.971,
-    "both_acc": 0.9305,
-    "sentence_exact": 0.3242,
+    "punct_acc": 0.9609,
+    "case_acc": 0.9707,
+    "both_acc": 0.9335,
+    "sentence_exact": 0.362,
     "sentences": 873
    },
    "wiki2_test": {
-    "punct_acc": 0.9541,
-    "case_acc": 0.9567,
-    "both_acc": 0.9139,
-    "sentence_exact": 0.2665,
+    "punct_acc": 0.9594,
+    "case_acc": 0.9571,
+    "both_acc": 0.9189,
+    "sentence_exact": 0.3181,
     "sentences": 833
    }
   },
   "balanced-fp32": {
    "gold": {
     "punct_acc": 1.0,
-    "case_acc": 0.9963,
-    "both_acc": 0.9963,
-    "sentence_exact": 0.96,
+    "case_acc": 0.9925,
+    "both_acc": 0.9925,
+    "sentence_exact": 0.92,
     "sentences": 25
    },
    "silver_test": {
-    "punct_acc": 0.9869,
-    "case_acc": 0.9948,
+    "punct_acc": 0.9871,
+    "case_acc": 0.9945,
     "both_acc": 0.9819,
-    "sentence_exact": 0.763,
+    "sentence_exact": 0.765,
     "sentences": 2021
    },
    "wiki_test": {
-    "punct_acc": 0.9568,
-    "case_acc": 0.9707,
-    "both_acc": 0.9301,
-    "sentence_exact": 0.323,
+    "punct_acc": 0.9609,
+    "case_acc": 0.9705,
+    "both_acc": 0.9331,
+    "sentence_exact": 0.362,
     "sentences": 873
    },
    "wiki2_test": {
-    "punct_acc": 0.9547,
-    "case_acc": 0.9568,
-    "both_acc": 0.9144,
-    "sentence_exact": 0.2653,
+    "punct_acc": 0.9597,
+    "case_acc": 0.9576,
+    "both_acc": 0.9194,
+    "sentence_exact": 0.3217,
     "sentences": 833
    }
   },
   "compact-int8": {
    "gold": {
-    "punct_acc": 0.9925,
+    "punct_acc": 0.9888,
     "case_acc": 0.9963,
-    "both_acc": 0.9888,
-    "sentence_exact": 0.92,
+    "both_acc": 0.985,
+    "sentence_exact": 0.84,
     "sentences": 25
    },
    "silver_test": {
-    "punct_acc": 0.9838,
-    "case_acc": 0.9939,
-    "both_acc": 0.9781,
-    "sentence_exact": 0.7254,
+    "punct_acc": 0.9836,
+    "case_acc": 0.9938,
+    "both_acc": 0.9776,
+    "sentence_exact": 0.7204,
     "sentences": 2021
    },
    "wiki_test": {
-    "punct_acc": 0.9512,
-    "case_acc": 0.9671,
-    "both_acc": 0.9213,
-    "sentence_exact": 0.2841,
+    "punct_acc": 0.9538,
+    "case_acc": 0.967,
+    "both_acc": 0.9232,
+    "sentence_exact": 0.3081,
     "sentences": 873
    },
    "wiki2_test": {
-    "punct_acc": 0.95,
-    "case_acc": 0.9522,
-    "both_acc": 0.9054,
-    "sentence_exact": 0.2353,
+    "punct_acc": 0.9515,
+    "case_acc": 0.9536,
+    "both_acc": 0.9087,
+    "sentence_exact": 0.2881,
     "sentences": 833
    }
   }
  },
- "license_note": "CC-BY-SA-4.0 (weights) with attribution; Apache-2.0 (code); see MODEL_LICENSE.md",
+ "license_note": "Author Nguyễn Trung Nhẫn (nhannt201), Cún Research. Weights CC-BY-SA-4.0: credit required, see MODEL_LICENSE.md. Code Apache-2.0 with Attribution Condition, see LICENSE",
  "note": "All artifacts in this release share the single vocab.json above. Never pair a .onnx with another release's vocab."
 }

@@ -298,10 +298,13 @@ PUNCTUATED_MIN_MARGIN = 2.5
 # Line that is punctuated and already has deliberate capitals: change the case of a word only when
 # the new case beats the present one by this margin.
 CASED_MIN_MARGIN = 3.0
+# Text of several lines: headings and list items stand between sentences, so a mark at the end of a
+# line must beat NONE by this margin more. A single line is not affected.
+LINE_END_NONE_BIAS = 1.75
 
 
 def predict_windows(run, syllables: list[str], min_margin: float = 0.0,
-                    case_now: list[int] | None = None) -> tuple[list[int], list[int]]:
+                    case_now: list[int] | None = None, end_bias: float = 0.0) -> tuple[list[int], list[int]]:
     """run(chunk) -> (punct_logits [T,6], case_logits [T,5]) của một chuỗi; ghép theo window_plan.
     min_margin > 0: nhãn dấu khác NONE chỉ giữ khi logit vượt NONE ít nhất min_margin.
     case_now: id kiểu chữ đang có (-1 = không rõ), chỉ đổi khi logit vượt nó ít nhất CASED_MIN_MARGIN."""
@@ -312,6 +315,9 @@ def predict_windows(run, syllables: list[str], min_margin: float = 0.0,
     for s, e, lo, hi in window_plan(len(syllables)):
         p, c = run(syllables[s:e])
         p, c = p[lo:hi], c[lo:hi]
+        if end_bias and e == len(syllables):
+            p = p.copy()
+            p[-1, 0] += end_bias
         arg = p.argmax(-1)
         if min_margin > 0:
             arg = arg * ((p.max(-1) - p[:, 0]) >= min_margin)

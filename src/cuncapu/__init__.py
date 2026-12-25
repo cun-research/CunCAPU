@@ -7,7 +7,7 @@ from .features import (CASE_LABELS, PUNCT_LABELS, capu_syllables, nfc,
                        restore_from_labels)
 from .infer import Restorer, TaggedSyllable
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = ["Restorer", "TaggedSyllable", "restore", "capu_syllables",
            "restore_from_labels", "PUNCT_LABELS", "CASE_LABELS", "nfc",
            "__version__"]

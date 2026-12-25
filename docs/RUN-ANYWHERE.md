@@ -2,12 +2,12 @@
 
 CunCAPU is an ONNX model (opset 17, standard ops, no custom operators) plus one shared `vocab.json`.
 Every runtime does the same four steps: featurize the text ([`ONNX_CONTRACT.md`](ONNX_CONTRACT.md)) →
-run the graph → argmax → rebuild the text and apply the **mandatory sentence-case rule**. Python and Node ship
-complete reference code. Other runtimes port about 120 lines of featurization (`src/cuncapu/features.py`).
+run the graph → argmax → rebuild the text and apply the **mandatory sentence-case rule**. Python, Node, Java, C# and Rust
+have complete code with the same output (`src/cuncapu`, `examples/*`).
 
 ## 1. Platform × runtime matrix
 
-✅ verified in release QA (Python/Node end-to-end; Rust/C#/Java via the `examples/*` parity harnesses) · 📄 documented, not CI-verified · — not available
+✅ verified in release QA (end-to-end, with the `examples/*` parity programs) · 📄 documented, not CI-verified · — not available
 
 | Runtime | Windows | macOS | Linux x64 / arm64 | Android | iOS | Browser |
 |---|---|---|---|---|---|---|
@@ -95,6 +95,7 @@ An explicit path that doesn't resolve raises an error; it never silently falls b
 ```bash
 cd examples/node && npm install                 # onnxruntime-node ^1.20 (Node 18+ LTS)
 node example.mjs                                # reads ../../models/cun-capu.onnx + vocab.json
+node parity.mjs                                 # compares with the Python reference
 CUNCAPU_MODEL=cun-capu-lite.onnx node example.mjs
 ```
 ```powershell
@@ -102,13 +103,13 @@ cd examples\node; npm install
 node example.mjs
 $env:CUNCAPU_MODEL = "cun-capu-lite.onnx"; node example.mjs; Remove-Item Env:CUNCAPU_MODEL
 ```
-`example.mjs` plus `blake2b.mjs` is a full JS port: NFC, exact strip sets, OOV hash, 512/256 windows and the post-rule.
-Protected spans and the `preserve`/`stream` modes exist only in the Python wrapper. If the repo-root `models/`
+`cuncapu.mjs` plus `blake2b.mjs` is a full JS port of `Restorer.restore()` with all modes. If the repo-root `models/`
 has no `.onnx` files, download them there first (§3).
 
 ## 6. Browser (`onnxruntime-web`, documented, not CI-verified)
 
-Reuse the Node encoder with `import * as ort from "onnxruntime-web"`:
+Use `cuncapu.mjs` from the Node example. It takes the `ort` module as an argument, so
+`import * as ort from "onnxruntime-web"` works too:
 - Point `ort.env.wasm.wasmPaths` at the `.wasm` assets. `ort.env.wasm.numThreads > 1` only works with COOP/COEP (cross-origin isolation); otherwise keep it at 1.
 - Load with `await ort.InferenceSession.create(urlOrArrayBuffer, { executionProviders: ["wasm"] })`. int64 inputs are supported.
 - Start with `cun-capu-lite.onnx`, the smallest download. Check one case of `examples/fixture.json` in the browsers you support.
@@ -130,7 +131,7 @@ Reuse the Node encoder with `import * as ort from "onnxruntime-web"`:
 - **Mandatory post-rule:** uppercase the first letter of the text and of the syllable after every `. ? !`. **Never** uppercase after `,` or `:`. Leave digit+unit tokens (`50kg`) and tokens with inner capitals (`iPhone`) as they are. The case head predicts intrinsic case only (names, acronyms).
 - **Numbers, dates, versions, paths:** they are model syllables (context), but their text is copied verbatim and never re-cased.
 
-Each harness feeds `examples/fixture.json` (exact model inputs written by the Python reference, `python examples/make_fixture.py`) to the shipped model and must reproduce every argmax and every BLAKE2b OOV id (exit 0). They verify the session, tensor and output code below; text featurization itself is not ported to these languages (port it from `ONNX_CONTRACT.md` and check it against `tests/golden.json`).
+Each harness feeds `examples/fixture.json` (written by the Python reference, `python examples/make_fixture.py`) to the shipped model and must reproduce every argmax, every BLAKE2b OOV id and every restored text (exit 0). The complete ports to copy are `examples/rust/src/cuncapu.rs`, `examples/csharp/CunCapu.cs` and `examples/java/CunCapu.java`. The snippets below show only the model call.
 
 Rust (verified: `examples/rust`, `cargo run --release`, Windows 11 x64 / MSVC; on Linux the `download-binaries` build also needs `pkg-config` + `libssl-dev`):
 ```rust
@@ -195,8 +196,13 @@ C/C++: see the `Ort::Session` sketch in [`INTEGRATION.md`](INTEGRATION.md). Same
 
 ### Input tips
 
-- Subtitles / ASR segments / hard-wrapped text: `restore(text, join_lines=True)` (CLI `--join-lines`)
-  restores each blank-line paragraph with shared context and keeps every newline in place.
+- Subtitles / ASR segments / hard-wrapped text: pass the whole text, not one line at a time. Soft line breaks are
+  detected for each blank-line paragraph, and every newline stays in place. If you know the answer, pass it:
+  `join_lines=True` (CLI `--join-lines`) when every line break is a soft wrap, `join_lines=False` (CLI `--no-join-lines`)
+  when every line stands on its own, such as a file with one sentence per line. Both also save the detection run.
+- In a text of several lines a heading or list item gets no mark at its end unless the model is sure. A line restored
+  alone has no such context and gets one more easily.
+- Fenced code blocks and subtitle time lines come back unchanged.
 - ALL CAPS, Title Case and no-diacritics input are handled by the model (trained on those
   surface forms); no need to lowercase first.
 
@@ -219,6 +225,7 @@ table and in `docs/BENCHMARK.md`.
 ## 9. Parity checklist (`tests/golden.json`)
 
 Each case is `{text, syllables, tags:[{syllable,punct,case}], restored}`, generated from the shipped artifact at release time.
+More cases of `restored`, with options: list `restore` in `examples/fixture.json`.
 - [ ] `syllables`: your splitter (NFC, exact strip sets, letter/digit-less tokens dropped, lowercased) matches.
 - [ ] `tags`: argmax `punct`/`case` labels match for every case. **Required for every port.**
 - [ ] `restored`: your reconstruction plus the sentence-case post-rule matches (`restore` mode).

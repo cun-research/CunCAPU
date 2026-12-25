@@ -1,5 +1,9 @@
 # CunCAPU model card
 
+- **Author**: Nguyễn Trung Nhẫn ([nhannt201](https://github.com/nhannt201)), Cún Research.
+- **License**: weights CC BY-SA 4.0, code Apache-2.0 with Attribution Condition.
+  Commercial use is allowed; public use must name CunCAPU, its author and the
+  link (LICENSE, MODEL_LICENSE.md, CITATION.cff).
 - **Task**: Vietnamese capitalization + punctuation restoration from plain
   (lowercase, unpunctuated) text, ASR-style; already-punctuated text is
   preserved span-by-span (see modes below).
@@ -25,23 +29,24 @@
   punctuation always wins over insertion. A post-reconstruction integrity
   check falls back to the untouched input rather than returning corrupted
   text.
-- **Training**: distillation from an encoder that was fine-tuned for this
-  task, starting from the CC-BY-SA-4.0 checkpoint dragonSwing/vibert-capu
-  (not bundled). Text: Vietnamese Wikipedia
+- **Training**: distillation from the average of two encoders that were
+  fine-tuned for this task, starting from the CC-BY-SA-4.0 checkpoints
+  dragonSwing/vibert-capu and dragonSwing/xlm-roberta-capu (not bundled). Text: Vietnamese Wikipedia
   (CC BY-SA, test articles held out by article id), FineWeb-2 Vietnamese web
   text (ODC-By) and a small share of synthetic chat and question text
-  generated with an Apache-2.0 language model. See NOTICE.md and
+  generated with Apache-2.0 language models. See NOTICE.md and
   MODEL_LICENSE.md (weights: CC BY-SA 4.0).
 - **Results**: [BENCHMARK.md](BENCHMARK.md) has every test set for this and
   the previous version, [COMPARISON.md](COMPARISON.md) adds other models.
 - **Intended use**: formatting ASR/TTS-adjacent text, display formatting of
-  lowercase model output, transcript readability, CunLM output restoration
-  (display layer only; raw generation remains available upstream).
+  lowercase model output, and transcript readability.
 - **Out of scope**: spelling correction, translation, token deletion or
   replacement (the student never rewrites lexical content by design),
   languages other than Vietnamese.
 - **Limitations**: commas are the least certain marks;
   complete-looking fragments may still receive a final period from the
-  model itself (stream mode only suppresses *forced* periods); rare proper
+  model itself (stream mode only suppresses *forced* periods), and about 5%
+  of short complete sentences get none because they look like a heading
+  (`ensure_final_period=True` always writes it); rare proper
   names may stay lowercase. No Transformers/PyTorch needed at inference — ONNX
   Runtime only.

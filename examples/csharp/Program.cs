@@ -1,26 +1,19 @@
 // Parity harness: runs the shipped ONNX model on ../fixture.json inputs (made by
-// examples/make_fixture.py from the Python reference) and checks argmax + OOV ids.
-//   dotnet run -c Release      (exit 0 = identical to the reference)
-using System.Buffers.Binary;
-using System.Text;
+// examples/make_fixture.py from the Python reference) and checks argmax, OOV ids and the text of CunCapu.Restore().
+//   dotnet run -c Release [fixture.json]      (exit 0 = identical to the reference)
 using System.Text.Json;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
-using Blake2Fast;
 
-static long OovId(string lower, ulong nVocab, ulong buckets) {
-    var d = Blake2b.ComputeHash(8, Encoding.UTF8.GetBytes(lower));
-    return (long)(1 + nVocab + BinaryPrimitives.ReadUInt64LittleEndian(d) % buckets);
-}
 static long[] Ints(JsonElement e) => e.EnumerateArray().Select(x => x.GetInt64()).ToArray();
 static float[] Floats(JsonElement e) => e.EnumerateArray().Select(x => (float)x.GetDouble()).ToArray();
 
 var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
 if (!File.Exists(Path.Combine(root, "examples/fixture.json"))) root = Path.GetFullPath("../..");
-var fx = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "examples/fixture.json"))).RootElement;
+var fx = JsonDocument.Parse(File.ReadAllText(args.Length > 0 ? args[0] : Path.Combine(root, "examples/fixture.json"))).RootElement;
 int fail = 0;
 foreach (var p in fx.GetProperty("oov").EnumerateArray()) {
-    long got = OovId(p.GetProperty("lower").GetString()!, p.GetProperty("n_vocab").GetUInt64(), p.GetProperty("buckets").GetUInt64());
+    long got = CunCapu.OovId(p.GetProperty("lower").GetString()!, p.GetProperty("n_vocab").GetUInt64(), p.GetProperty("buckets").GetUInt64());
     if (got != p.GetProperty("id").GetInt64()) { Console.Error.WriteLine($"OOV mismatch {p.GetProperty("lower")}: {got}"); fail++; }
 }
 int fd = fx.GetProperty("feat_dim").GetInt32(), cl = fx.GetProperty("char_len").GetInt32();
@@ -43,5 +36,13 @@ foreach (var c in cases) {
         if (!got.SequenceEqual(Ints(c.GetProperty("argmax").GetProperty(name)))) { Console.Error.WriteLine($"{name} mismatch: {c.GetProperty("text")}"); fail++; }
     }
 }
-Console.WriteLine($"csharp parity: {cases.Count} cases, {fx.GetProperty("oov").GetArrayLength()} OOV probes, {fail} failures");
+var capu = new CunCapu(s, JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "models/vocab.json"))).RootElement);
+var texts = fx.GetProperty("restore").EnumerateArray().ToList();
+foreach (var c in texts) {
+    bool? Flag(string key) => c.TryGetProperty(key, out var v) ? v.GetBoolean() : null;
+    var got = capu.Restore(c.GetProperty("text").GetString()!, c.TryGetProperty("mode", out var mode) ? mode.GetString()! : "restore",
+        Flag("capitalize_first"), Flag("ensure_final_period") ?? false, Flag("join_lines"));
+    if (got != c.GetProperty("restored").GetString()) { Console.Error.WriteLine($"restore mismatch: {c} got {JsonSerializer.Serialize(got)}"); fail++; }
+}
+Console.WriteLine($"csharp parity: {cases.Count} cases, {fx.GetProperty("oov").GetArrayLength()} OOV probes, {texts.Count} restore cases, {fail} failures");
 return fail > 0 ? 1 : 0;

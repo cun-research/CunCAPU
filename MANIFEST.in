@@ -1,4 +1,4 @@
-include README.md README.vi.md LICENSE NOTICE.md pyproject.toml
+include README.md README.vi.md LICENSE NOTICE.md MODEL_LICENSE.md CITATION.cff pyproject.toml
 graft models
 graft src/cuncapu/models
 global-exclude *.pyc
